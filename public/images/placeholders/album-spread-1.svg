@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E1914"/>
+      <stop offset="100%" stop-color="#33291E"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#g)"/>
+  <rect x="24" y="24" width="1152" height="852" fill="none" stroke="#C9A66B" stroke-opacity="0.22" stroke-width="1"/>
+  <text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" fill="#9A948A" font-family="Georgia, serif" font-size="23" letter-spacing="4">ALBUM COVER &amp; BINDING [TODO]</text>
+</svg>
