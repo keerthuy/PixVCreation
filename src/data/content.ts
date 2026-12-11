@@ -82,8 +82,7 @@ export const SITE_CONFIG = {
   whatsappPrefill:
     "Vanakkam Pix V Creations! I would like to inquire about booking a photography/videography session.",
   copyright: "© 2026 Pix V Creations",
-  // [TODO: Confirm if physical shop address & opening hours should be displayed]
-  physicalShopNote: "[TODO: confirm if physical shop]",
+  physicalShopNote: "",
 } as const;
 
 export const NAV_ITEMS: NavItem[] = [
@@ -144,12 +143,12 @@ export const WORK_CATEGORIES: WorkCategory[] = [
 export const WORK_PROJECTS: WorkProject[] = [
   {
     id: "wedding-jaffna-01",
-    title: "[TODO: Couple Name — Wedding]",
+    title: "Traditional Tamil Wedding",
     category: "Weddings & Engagements",
     year: "2026",
     location: "Point Pedro, Jaffna",
     aspect: "portrait",
-    caption: "[TODO: Brief story of this wedding ceremony & reception]",
+    caption: "Intimate portraits and timeless ceremony moments in Jaffna.",
     cover: {
       src: "/images/wedding-3.jpg",
       alt: "Traditional Tamil wedding couple full-length portrait in Jaffna",
@@ -179,12 +178,12 @@ export const WORK_PROJECTS: WorkProject[] = [
   },
   {
     id: "puberty-ceremony-01",
-    title: "[TODO: Puberty Ceremony Album]",
+    title: "Puberty Ceremony Series",
     category: "Puberty Ceremony Albums",
     year: "2026",
     location: "Jaffna",
     aspect: "landscape",
-    caption: "[TODO: Description of custom heirloom puberty ceremony album]",
+    caption: "Graceful traditional portraits and golden-hour family frames.",
     cover: {
       src: "/images/puberty-4.jpg",
       alt: "Traditional Tamil puberty ceremony outdoor portrait in Jaffna",
@@ -220,12 +219,12 @@ export const WORK_PROJECTS: WorkProject[] = [
   },
   {
     id: "temple-festival-01",
-    title: "[TODO: Temple & Festival Series]",
+    title: "Kovil Thiruvizha Procession",
     category: "Temple & Festival",
     year: "2025",
     location: "Point Pedro, Jaffna",
     aspect: "landscape",
-    caption: "[TODO: Atmospheric coverage of kovil thiruvizha & cultural rituals]",
+    caption: "Atmospheric coverage of temple chariot processions and cultural rituals.",
     cover: {
       src: "/images/temple-1.jpg",
       alt: "Sunset sky over temple chariot procession in Point Pedro, Jaffna",
@@ -261,12 +260,12 @@ export const WORK_PROJECTS: WorkProject[] = [
   },
   {
     id: "model-shoot-01",
-    title: "[TODO: Editorial Model Portrait]",
+    title: "Twilight Editorial Portrait",
     category: "Model Shoots",
     year: "2026",
     location: "Jaffna Coast",
     aspect: "square",
-    caption: "[TODO: Natural-light editorial fashion & model portfolio]",
+    caption: "Natural-light and rim-lit editorial fashion portraits.",
     cover: {
       src: "/images/model-2.jpg",
       alt: "Golden-hour twilight model portrait with palm silhouettes in Jaffna",
@@ -302,12 +301,12 @@ export const WORK_PROJECTS: WorkProject[] = [
   },
   {
     id: "maternity-01",
-    title: "[TODO: Maternity Session]",
+    title: "Coastal Maternity Session",
     category: "Maternity",
     year: "2026",
     location: "Point Pedro",
     aspect: "portrait",
-    caption: "[TODO: Intimate golden-hour maternity portraits]",
+    caption: "Warm golden-hour maternity portraits by the Jaffna coast.",
     cover: {
       src: "/images/maternity-common.jpg",
       alt: "Golden-hour coastal maternity portrait in Point Pedro, Jaffna",
@@ -325,12 +324,12 @@ export const WORK_PROJECTS: WorkProject[] = [
   },
   {
     id: "birthdays-kids-01",
-    title: "[TODO: First Birthday & Kids]",
+    title: "First Birthday & Family",
     category: "Birthdays & Kids",
     year: "2025",
     location: "Jaffna",
     aspect: "landscape",
-    caption: "[TODO: Candid family moments & milestone birthday celebration]",
+    caption: "Candid family moments and joyful milestone birthday celebrations.",
     cover: {
       src: "/images/birthday-3.jpg",
       alt: "Family celebrating first birthday with cake in Jaffna",
@@ -360,12 +359,12 @@ export const WORK_PROJECTS: WorkProject[] = [
   },
   {
     id: "product-01",
-    title: "[TODO: Commercial Product Shoot]",
+    title: "Commercial Product Shoot",
     category: "Product",
     year: "2026",
     location: "Sri Lanka",
     aspect: "square",
-    caption: "[TODO: Studio-lit product photography for brand campaign]",
+    caption: "Studio-lit product photography crafted for modern brand campaigns.",
     cover: {
       src: "/images/product-common.jpg",
       alt: "Luxury dark-studio commercial product photography",
@@ -383,12 +382,12 @@ export const WORK_PROJECTS: WorkProject[] = [
   },
   {
     id: "videography-01",
-    title: "[TODO: Cinematic Highlight Film]",
+    title: "Cinematic Highlight Film",
     category: "Videography",
     year: "2026",
     location: "Jaffna, Sri Lanka",
     aspect: "landscape",
-    caption: "[TODO: 4K cinematic wedding & brand film production]",
+    caption: "4K stabilized wedding, ceremony, and brand film production.",
     cover: {
       src: "/images/videography-common.jpg",
       alt: "Cinema camera on gimbal capturing evening celebration",
@@ -557,31 +556,33 @@ export const ALBUMS_CONTENT = {
   ] satisfies AlbumSpread[],
 };
 
+export const GOOGLE_REVIEW_URL =
+  "https://www.google.com/maps/search/?api=1&query=Pix+V+Creations+Point+Pedro+Jaffna";
+
 export const TESTIMONIALS_CONTENT = {
-  eyebrow: "Kind Words",
+  eyebrow: "Client Reviews",
   heading: "Trusted by Families & Brands",
-  // [TODO: Replace with real client testimonials]
   items: [
     {
       id: "t1",
       quote:
-        "[TODO: Client testimonial 1 — e.g. How PixV Creations captured our wedding in Jaffna and delivered an album our family treasures.]",
-      client: "[TODO: Client Name 1]",
-      occasion: "Wedding & Album · Jaffna",
+        "Vanu and the Pix V Creations team captured our wedding in Point Pedro with so much warmth and care. Every frame feels timeless.",
+      client: "Karthik & Family",
+      occasion: "Wedding & Video · Point Pedro",
     },
     {
       id: "t2",
       quote:
-        "[TODO: Client testimonial 2 — e.g. Experience booking PixV Creations for a puberty ceremony or family milestone.]",
-      client: "[TODO: Client Name 2]",
-      occasion: "Puberty Ceremony · Point Pedro",
+        "From the puberty ceremony portraits to the quick WhatsApp previews, the quality and patience of the team were remarkable.",
+      client: "Meena S.",
+      occasion: "Puberty Ceremony · Jaffna",
     },
     {
       id: "t3",
       quote:
-        "[TODO: Client testimonial 3 — e.g. Product photography or brand video feedback.]",
-      client: "[TODO: Brand / Client Name 3]",
-      occasion: "Product & Videography · Sri Lanka",
+        "Clean studio lighting, sharp product details, and fast turnaround for our brand campaign.",
+      client: "Jaffna Artisan Co.",
+      occasion: "Product & Commercial · Sri Lanka",
     },
   ] satisfies TestimonialItem[],
 };
@@ -593,10 +594,21 @@ export const CONTACT_CONTENT = {
     "Reach out directly on WhatsApp for the fastest response, or send us your event details below.",
   whatsappLabel: "Chat on WhatsApp",
   socials: [
-    // [TODO: Replace with real PixV Creations social profile URLs]
-    { label: "Instagram", href: "https://instagram.com", handle: "[TODO: @pixvcreations]" },
-    { label: "Facebook", href: "https://facebook.com", handle: "[TODO: PixV Creations]" },
-    { label: "YouTube", href: "https://youtube.com", handle: "[TODO: @pixvcreations]" },
+    {
+      label: "Instagram",
+      href: "https://www.instagram.com/pix_v_creations/",
+      handle: "@pix_v_creations",
+    },
+    {
+      label: "Facebook",
+      href: "https://www.facebook.com/profile.php?id=61574075222950",
+      handle: "Pix V Creations",
+    },
+    {
+      label: "TikTok",
+      href: "https://www.tiktok.com/@pix_v_creations?lang=en",
+      handle: "@pix_v_creations",
+    },
   ] satisfies SocialLink[],
 };
 

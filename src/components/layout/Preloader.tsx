@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { SITE_CONFIG } from "@/data/content";
 import { MOTION_EASE } from "@/lib/motion";
@@ -15,6 +15,8 @@ export function Preloader() {
     "pending"
   );
   const [showSkip, setShowSkip] = useState(false);
+  const hasPlayedRef = useRef(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   const exitIntro = useCallback(() => {
     sessionStorage.setItem(SESSION_KEY, "1");
@@ -46,10 +48,27 @@ export function Preloader() {
       return () => clearTimeout(timer);
     }
     if (mode === "full") {
-      const skipTimer = setTimeout(() => setShowSkip(true), 1100);
+      const skipTimer = setTimeout(() => setShowSkip(true), 400);
+
+      // Explicitly trigger play (handles browsers requiring programmatic play)
+      const vid = videoRef.current;
+      if (vid) {
+        vid.play().catch(() => {
+          exitIntro();
+        });
+      }
+
+      // If video has not started playing within 3.5s (e.g. slow network), exit cleanly
+      const stallTimer = setTimeout(() => {
+        if (!hasPlayedRef.current) {
+          exitIntro();
+        }
+      }, 3500);
+
       const fallbackTimer = setTimeout(exitIntro, 15000);
       return () => {
         clearTimeout(skipTimer);
+        clearTimeout(stallTimer);
         clearTimeout(fallbackTimer);
       };
     }
@@ -92,10 +111,15 @@ export function Preloader() {
           ) : (
             <>
               <video
+                ref={videoRef}
                 autoPlay
                 muted
                 playsInline
                 preload="auto"
+                poster="/images/hero-logo.jpg"
+                onPlaying={() => {
+                  hasPlayedRef.current = true;
+                }}
                 onEnded={exitIntro}
                 onError={exitIntro}
                 className="w-full h-full object-cover"
