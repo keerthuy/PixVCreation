@@ -30,6 +30,8 @@ export function Testimonials() {
   const [occasion, setOccasion] = useState("Wedding & Photography");
   const [rating, setRating] = useState(5);
   const [quote, setQuote] = useState("");
+  const [lastSubmittedQuote, setLastSubmittedQuote] = useState("");
+  const [copiedForGoogle, setCopiedForGoogle] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
@@ -113,6 +115,8 @@ export function Testimonials() {
       }
     }
 
+    setLastSubmittedQuote(newReview.quote);
+    setCopiedForGoogle(false);
     setName("");
     setQuote("");
     setRating(5);
@@ -300,16 +304,27 @@ export function Testimonials() {
                 {submitted && (
                   <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-[#ede8df] space-y-2">
                     <p>
-                      Thank you! Your review is now live on the website. Want to
-                      post it on our Google Maps location too?
+                      Thank you! Your review is now live on the website. Tap
+                      below to copy your text and paste it on our Google Maps
+                      page:
                     </p>
                     <a
                       href={GOOGLE_REVIEW_URL}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={() => {
+                        if (lastSubmittedQuote && navigator.clipboard) {
+                          navigator.clipboard
+                            .writeText(lastSubmittedQuote)
+                            .then(() => setCopiedForGoogle(true))
+                            .catch(() => {});
+                        }
+                      }}
                       className="inline-block font-semibold text-amber-300 underline underline-offset-4"
                     >
-                      Post on Google Maps →
+                      {copiedForGoogle
+                        ? "Copied! Opening Google Maps →"
+                        : "Copy Review & Open Google Maps →"}
                     </a>
                   </div>
                 )}

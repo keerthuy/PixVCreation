@@ -556,8 +556,7 @@ export const ALBUMS_CONTENT = {
   ] satisfies AlbumSpread[],
 };
 
-export const GOOGLE_REVIEW_URL =
-  "https://www.google.com/maps/search/?api=1&query=Pix+V+Creations+Point+Pedro+Jaffna";
+export const GOOGLE_REVIEW_URL = "https://maps.app.goo.gl/MoGziExvwpiG6b5L6";
 
 export const TESTIMONIALS_CONTENT = {
   eyebrow: "Client Reviews",
