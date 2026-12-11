@@ -48,7 +48,7 @@ export function Preloader() {
       return () => clearTimeout(timer);
     }
     if (mode === "full") {
-      const skipTimer = setTimeout(() => setShowSkip(true), 400);
+      const skipTimer = setTimeout(() => setShowSkip(true), 250);
 
       // Explicitly trigger play (handles browsers requiring programmatic play)
       const vid = videoRef.current;
@@ -58,14 +58,14 @@ export function Preloader() {
         });
       }
 
-      // If video has not started playing within 3.5s (e.g. slow network), exit cleanly
+      // If video has not started playing within 2.5s (e.g. slow network), exit cleanly
       const stallTimer = setTimeout(() => {
         if (!hasPlayedRef.current) {
           exitIntro();
         }
-      }, 3500);
+      }, 2500);
 
-      const fallbackTimer = setTimeout(exitIntro, 15000);
+      const fallbackTimer = setTimeout(exitIntro, 12000);
       return () => {
         clearTimeout(skipTimer);
         clearTimeout(stallTimer);

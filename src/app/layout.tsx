@@ -87,6 +87,14 @@ export default function RootLayout({
       lang="en"
       className={`${cormorant.variable} ${inter.variable} ${notoSerifTamil.variable} ${notoSansTamil.variable} antialiased`}
     >
+      <head>
+        <link
+          rel="preload"
+          as="video"
+          href="/videos/intro.mp4"
+          type="video/mp4"
+        />
+      </head>
       <body className="min-h-screen bg-bg text-text font-sans selection:bg-accent/30 selection:text-text">
         <script
           type="application/ld+json"

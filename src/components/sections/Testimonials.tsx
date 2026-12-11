@@ -29,6 +29,7 @@ export function Testimonials() {
   const [name, setName] = useState("");
   const [occasion, setOccasion] = useState("Wedding & Photography");
   const [rating, setRating] = useState(5);
+  const [hoverRating, setHoverRating] = useState<number | null>(null);
   const [quote, setQuote] = useState("");
   const [lastSubmittedQuote, setLastSubmittedQuote] = useState("");
   const [copiedForGoogle, setCopiedForGoogle] = useState(false);
@@ -58,6 +59,10 @@ export function Testimonials() {
   }, []);
 
   const current = reviews[active] ?? reviews[0];
+
+  const avgRating = (
+    reviews.reduce((sum, r) => sum + (r.rating ?? 5), 0) / reviews.length
+  ).toFixed(1);
 
   const prev = () => {
     setDirection(-1);
@@ -135,16 +140,24 @@ export function Testimonials() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           {/* Left: Live Reviews Slider + Google Maps Review Link */}
           <div className="lg:col-span-7 space-y-8">
-            <div className="space-y-3">
-              <p className="text-xs uppercase tracking-[0.28em] text-amber-400">
-                {TESTIMONIALS_CONTENT.eyebrow}
-              </p>
-              <SplitText
-                as="h2"
-                className="font-sans font-medium tracking-[-0.03em] text-[#ede8df] text-[clamp(2rem,3.8vw,3.25rem)]"
-              >
-                {TESTIMONIALS_CONTENT.heading}
-              </SplitText>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="space-y-3">
+                <p className="text-xs uppercase tracking-[0.28em] text-amber-400">
+                  {TESTIMONIALS_CONTENT.eyebrow}
+                </p>
+                <SplitText
+                  as="h2"
+                  className="font-sans font-medium tracking-[-0.03em] text-[#ede8df] text-[clamp(2rem,3.8vw,3.25rem)]"
+                >
+                  {TESTIMONIALS_CONTENT.heading}
+                </SplitText>
+              </div>
+
+              <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-4 py-1.5 text-xs font-mono text-amber-300">
+                <span>★ {avgRating}</span>
+                <span className="text-white/30">·</span>
+                <span>{reviews.length} Reviews</span>
+              </div>
             </div>
 
             <div className="rounded-3xl border border-white/10 bg-[#141416] p-7 sm:p-10 min-h-[240px] flex flex-col justify-between">
@@ -234,21 +247,37 @@ export function Testimonials() {
                 </h3>
               </div>
 
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-[#9a948a] mr-2">Rating:</span>
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <button
-                    key={star}
-                    type="button"
-                    onClick={() => setRating(star)}
-                    aria-label={`Rate ${star} stars`}
-                    className={`text-lg transition-colors cursor-pointer ${
-                      star <= rating ? "text-amber-400" : "text-white/20"
-                    }`}
-                  >
-                    ★
-                  </button>
-                ))}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] uppercase tracking-[0.2em] text-[#9a948a]">
+                    Your Rating
+                  </span>
+                  <span className="text-xs font-mono text-amber-400">
+                    {hoverRating ?? rating} / 5 Stars
+                  </span>
+                </div>
+                <div
+                  className="flex items-center gap-2"
+                  onMouseLeave={() => setHoverRating(null)}
+                >
+                  {[1, 2, 3, 4, 5].map((star) => {
+                    const activeStar = star <= (hoverRating ?? rating);
+                    return (
+                      <button
+                        key={star}
+                        type="button"
+                        onClick={() => setRating(star)}
+                        onMouseEnter={() => setHoverRating(star)}
+                        aria-label={`Rate ${star} stars`}
+                        className={`text-2xl leading-none transition-transform hover:scale-110 cursor-pointer ${
+                          activeStar ? "text-amber-400" : "text-white/20"
+                        }`}
+                      >
+                        ★
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               <label className="block space-y-1.5">
