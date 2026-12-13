@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { motion } from "motion/react";
-import { BENTO_SERVICES } from "@/data/content";
+import { BENTO_SERVICES, BentoServiceItem } from "@/data/content";
 import { MOTION_EASE, MOTION_STAGGER } from "@/lib/motion";
 import { RevealText } from "@/components/ui/RevealText";
 import { LineReveal } from "@/components/ui/Reveal";
@@ -19,6 +19,10 @@ function BentoCard({
   finePointer: boolean;
 }) {
   const [spot, setSpot] = useState({ x: 50, y: 50, active: false });
+  const tagAccent =
+    index % 2 === 0
+      ? "text-amber-300 border-amber-500/30 bg-amber-500/10"
+      : "text-accent-rose border-accent-rose/30 bg-accent-rose/10";
 
   const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!finePointer) return;
@@ -72,7 +76,12 @@ function BentoCard({
       </div>
 
       <div className="relative z-10 flex items-center justify-between gap-4">
-        <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-amber-300 border border-amber-500/30 bg-amber-500/10 px-3 py-1 rounded-full">
+        <span
+          className={cn(
+            "text-[10px] font-mono uppercase tracking-[0.2em] border px-3 py-1 rounded-full",
+            tagAccent
+          )}
+        >
           {item.tag}
         </span>
         <span className="text-xs font-mono text-[#9a948a] group-hover:text-amber-400 transition-colors">
@@ -92,7 +101,11 @@ function BentoCard({
   );
 }
 
-export function ServicesBento() {
+export function ServicesBento({
+  items = BENTO_SERVICES,
+}: {
+  items?: BentoServiceItem[];
+}) {
   const { prefersReducedMotion } = useSmoothScroll();
   const finePointer = useMediaQuery("(pointer: fine)") && !prefersReducedMotion;
 
@@ -125,7 +138,7 @@ export function ServicesBento() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
-          {BENTO_SERVICES.map((item, idx) => (
+          {items.map((item, idx) => (
             <BentoCard
               key={item.id}
               item={item}

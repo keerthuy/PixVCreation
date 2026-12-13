@@ -1,65 +1,43 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  FORM_ENDPOINT,
   GOOGLE_REVIEW_URL,
   TESTIMONIALS_CONTENT,
-  TestimonialItem,
 } from "@/data/content";
+import type { ReviewWithRating } from "@/lib/site-data";
+import { getSupabaseClient, getSupabaseConfigError } from "@/lib/supabase";
 import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
 import { SplitText } from "@/components/ui/SplitText";
 import { LineReveal } from "@/components/ui/Reveal";
 
-interface ReviewEntry extends TestimonialItem {
-  rating?: number;
-}
+const DEFAULT_REVIEWS: ReviewWithRating[] = TESTIMONIALS_CONTENT.items.map(
+  (item) => ({ ...item, rating: 5 })
+);
 
-const STORAGE_KEY = "pixv_client_reviews";
-
-export function Testimonials() {
-  const [reviews, setReviews] = useState<ReviewEntry[]>(
-    TESTIMONIALS_CONTENT.items.map((item) => ({ ...item, rating: 5 }))
-  );
+export function Testimonials({
+  initialReviews = DEFAULT_REVIEWS,
+}: {
+  initialReviews?: ReviewWithRating[];
+}) {
+  const reviews = initialReviews.length > 0 ? initialReviews : DEFAULT_REVIEWS;
   const [active, setActive] = useState(0);
   const [direction, setDirection] = useState(1);
 
   // Review submission form state
   const [name, setName] = useState("");
-  const [occasion, setOccasion] = useState("Wedding & Photography");
   const [rating, setRating] = useState(5);
   const [hoverRating, setHoverRating] = useState<number | null>(null);
   const [quote, setQuote] = useState("");
+  const [honeypot, setHoneypot] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
   const [lastSubmittedQuote, setLastSubmittedQuote] = useState("");
   const [copiedForGoogle, setCopiedForGoogle] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  useEffect(() => {
-    const id = requestAnimationFrame(() => {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const saved = JSON.parse(raw) as ReviewEntry[];
-          if (Array.isArray(saved) && saved.length > 0) {
-            setReviews([
-              ...saved,
-              ...TESTIMONIALS_CONTENT.items.map((item) => ({
-                ...item,
-                rating: 5,
-              })),
-            ]);
-          }
-        }
-      } catch {
-        // Ignore storage errors
-      }
-    });
-    return () => cancelAnimationFrame(id);
-  }, []);
-
   const current = reviews[active] ?? reviews[0];
-
   const avgRating = (
     reviews.reduce((sum, r) => sum + (r.rating ?? 5), 0) / reviews.length
   ).toFixed(1);
@@ -76,56 +54,55 @@ export function Testimonials() {
 
   const handleReviewSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!name.trim() || !quote.trim()) return;
+    setErrorMsg("");
 
-    const newReview: ReviewEntry = {
-      id: `user-${Date.now()}`,
-      quote: quote.trim(),
-      client: name.trim(),
-      occasion: occasion.trim() || "Client Shoot",
-      rating,
-    };
+    if (honeypot.trim() !== "") {
+      setSubmitted(true);
+      return;
+    }
 
-    const updated = [newReview, ...reviews];
-    setReviews(updated);
-    setDirection(1);
-    setActive(0);
+    const cleanName = name.trim();
+    const cleanQuote = quote.trim();
+    if (cleanName.length < 2 || cleanQuote.length < 5) {
+      setErrorMsg("Please enter your name and a short review.");
+      return;
+    }
 
+    const configError = getSupabaseConfigError();
+    if (configError) {
+      setErrorMsg("Review submission is not configured yet.");
+      return;
+    }
+
+    setSubmitting(true);
     try {
-      const existingRaw = localStorage.getItem(STORAGE_KEY);
-      const existing = existingRaw ? (JSON.parse(existingRaw) as ReviewEntry[]) : [];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify([newReview, ...existing]));
-    } catch {
-      // Ignore storage errors
-    }
+      const supabase = getSupabaseClient();
+      const { error } = await supabase.from("reviews").insert([
+        {
+          name: cleanName.slice(0, 80),
+          rating,
+          message: cleanQuote.slice(0, 600),
+          status: "waiting",
+        },
+      ]);
 
-    if (FORM_ENDPOINT) {
-      try {
-        await fetch(FORM_ENDPOINT, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            type: "Website Client Review",
-            name: newReview.client,
-            occasion: newReview.occasion,
-            rating: newReview.rating,
-            review: newReview.quote,
-          }),
-        });
-      } catch {
-        // Non-blocking
+      if (error) {
+        setErrorMsg("Could not submit right now. Please try again shortly.");
+        setSubmitting(false);
+        return;
       }
-    }
 
-    setLastSubmittedQuote(newReview.quote);
-    setCopiedForGoogle(false);
-    setName("");
-    setQuote("");
-    setRating(5);
-    setSubmitted(true);
+      setLastSubmittedQuote(cleanQuote);
+      setCopiedForGoogle(false);
+      setName("");
+      setQuote("");
+      setRating(5);
+      setSubmitted(true);
+    } catch {
+      setErrorMsg("Could not submit right now. Please try again shortly.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -238,6 +215,18 @@ export function Testimonials() {
               onSubmit={handleReviewSubmit}
               className="rounded-3xl border border-white/10 bg-[#141416] p-6 sm:p-8 space-y-5"
             >
+              {/* Hidden honeypot */}
+              <input
+                type="text"
+                name="website_url"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+                className="hidden"
+                aria-hidden="true"
+              />
+
               <div>
                 <p className="text-[11px] font-mono uppercase tracking-[0.22em] text-amber-400">
                   Feedback
@@ -287,22 +276,10 @@ export function Testimonials() {
                 <input
                   type="text"
                   required
+                  maxLength={80}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Anujan & Family"
-                  className="w-full bg-transparent border-b border-white/15 py-2 text-sm text-[#ede8df] placeholder:text-[#9a948a]/50 focus:border-amber-400 focus:outline-none"
-                />
-              </label>
-
-              <label className="block space-y-1.5">
-                <span className="text-[11px] uppercase tracking-[0.2em] text-[#9a948a]">
-                  Event / Shoot Type
-                </span>
-                <input
-                  type="text"
-                  value={occasion}
-                  onChange={(e) => setOccasion(e.target.value)}
-                  placeholder="Wedding, Birthday, Model Shoot..."
                   className="w-full bg-transparent border-b border-white/15 py-2 text-sm text-[#ede8df] placeholder:text-[#9a948a]/50 focus:border-amber-400 focus:outline-none"
                 />
               </label>
@@ -314,6 +291,7 @@ export function Testimonials() {
                 <textarea
                   rows={3}
                   required
+                  maxLength={600}
                   value={quote}
                   onChange={(e) => setQuote(e.target.value)}
                   placeholder="Tell others about working with Pix V Creations..."
@@ -324,17 +302,22 @@ export function Testimonials() {
               <div className="pt-2 flex flex-col gap-3">
                 <button
                   type="submit"
-                  className="w-full rounded-full bg-amber-500 hover:bg-amber-400 text-[#0b0b0c] py-3 text-xs font-semibold uppercase tracking-[0.2em] transition-colors cursor-pointer"
+                  disabled={submitting}
+                  className="w-full rounded-full bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-[#0b0b0c] py-3 text-xs font-semibold uppercase tracking-[0.2em] transition-colors cursor-pointer"
                   data-cursor="pointer"
                 >
-                  Submit Website Review
+                  {submitting ? "Submitting..." : "Submit Website Review"}
                 </button>
+
+                {errorMsg && (
+                  <p className="text-xs text-red-400">{errorMsg}</p>
+                )}
 
                 {submitted && (
                   <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-[#ede8df] space-y-2">
                     <p>
-                      Thank you! Your review is now live on the website. Tap
-                      below to copy your text and paste it on our Google Maps
+                      Thank you! Your review has been submitted for approval.
+                      Tap below to copy your text and post it on our Google Maps
                       page:
                     </p>
                     <a

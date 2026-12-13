@@ -19,8 +19,13 @@ import { Testimonials } from "@/components/sections/Testimonials";
 import { Faq } from "@/components/sections/Faq";
 import { Contact } from "@/components/sections/Contact";
 import { ShutterDivider } from "@/components/ui/ShutterDivider";
+import { getSiteData } from "@/lib/site-data";
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const data = await getSiteData();
+
   return (
     <>
       <Preloader />
@@ -30,20 +35,20 @@ export default function HomePage() {
       <Cursor />
       <Header />
       <main id="main-content">
-        <Hero />
-        <About />
+        <Hero content={data.hero} />
+        <About content={data.about} />
         <ShutterDivider />
-        <ServicesBento />
+        <ServicesBento items={data.services} />
         <LensRingSection />
         <ShowcaseCarousel />
         <FilmStripGallery />
-        <Work />
+        <Work projects={data.projects} />
         <ColorGradingSlider />
         <InteractiveMoodBoard />
         <UseCases />
-        <Testimonials />
-        <Faq />
-        <Contact />
+        <Testimonials initialReviews={data.reviews} />
+        <Faq items={data.faq} />
+        <Contact contact={data.contact} />
       </main>
       <Footer />
     </>

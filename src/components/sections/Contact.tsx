@@ -3,57 +3,103 @@
 import React, { useState } from "react";
 import {
   CONTACT_CONTENT,
-  FORM_ENDPOINT,
   SITE_CONFIG,
 } from "@/data/content";
+import type { SiteDataPayload } from "@/lib/site-data";
+import { getSupabaseClient, getSupabaseConfigError } from "@/lib/supabase";
 import { SplitText } from "@/components/ui/SplitText";
 import { LineReveal } from "@/components/ui/Reveal";
 import { Button } from "@/components/ui/Button";
 import { getWhatsAppUrl } from "@/lib/utils";
 
-type FormStatus = "idle" | "submitting" | "success" | "error" | "unconfigured";
+type FormStatus = "idle" | "submitting" | "success" | "error";
 
-export function Contact() {
+const DEFAULT_CONTACT: SiteDataPayload["contact"] = {
+  ...CONTACT_CONTENT,
+  phoneDisplay: SITE_CONFIG.phoneDisplay,
+  phoneDigits: SITE_CONFIG.phoneDigits,
+  email: SITE_CONFIG.email,
+  locationShort: SITE_CONFIG.locationShort,
+};
+
+export function Contact({
+  contact = DEFAULT_CONTACT,
+}: {
+  contact?: SiteDataPayload["contact"];
+}) {
   const [status, setStatus] = useState<FormStatus>("idle");
+  const [errorMsg, setErrorMsg] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [service, setService] = useState("Wedding Photography");
+  const [email, setEmail] = useState("");
+  const [shootType, setShootType] = useState("Wedding Photography");
+  const [preferredDate, setPreferredDate] = useState("");
   const [message, setMessage] = useState("");
+  const [honeypot, setHoneypot] = useState("");
 
   const whatsappHref = getWhatsAppUrl(
-    SITE_CONFIG.phoneDigits,
+    contact.phoneDigits,
     SITE_CONFIG.whatsappPrefill
   );
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!FORM_ENDPOINT) {
-      // [TODO: Set NEXT_PUBLIC_FORM_ENDPOINT in .env.local to enable form submissions]
-      setStatus("unconfigured");
+    setErrorMsg("");
+
+    // Honeypot bot check
+    if (honeypot.trim() !== "") {
+      setStatus("success");
+      return;
+    }
+
+    const cleanName = name.trim();
+    const cleanPhone = phone.trim();
+    const cleanEmail = email.trim();
+    const cleanMessage = message.trim();
+
+    if (cleanName.length < 2 || cleanPhone.length < 6 || cleanMessage.length < 5) {
+      setStatus("error");
+      setErrorMsg("Please fill in your name, phone number, and a short message.");
+      return;
+    }
+
+    const configError = getSupabaseConfigError();
+    if (configError) {
+      setStatus("error");
+      setErrorMsg("Inquiry form is not configured yet. Please message us on WhatsApp.");
       return;
     }
 
     setStatus("submitting");
     try {
-      const res = await fetch(FORM_ENDPOINT, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
+      const supabase = getSupabaseClient();
+      const { error } = await supabase.from("inquiries").insert([
+        {
+          name: cleanName.slice(0, 100),
+          phone: cleanPhone.slice(0, 40),
+          email: cleanEmail ? cleanEmail.slice(0, 120) : null,
+          shoot_type: shootType,
+          preferred_date: preferredDate || null,
+          message: cleanMessage.slice(0, 1000),
+          status: "new",
         },
-        body: JSON.stringify({ name, phone, service, message }),
-      });
+      ]);
 
-      if (res.ok) {
-        setStatus("success");
-        setName("");
-        setPhone("");
-        setMessage("");
-      } else {
+      if (error) {
         setStatus("error");
+        setErrorMsg("Could not send right now. Please message us on WhatsApp!");
+        return;
       }
+
+      setStatus("success");
+      setName("");
+      setPhone("");
+      setEmail("");
+      setPreferredDate("");
+      setMessage("");
     } catch {
       setStatus("error");
+      setErrorMsg("Could not send right now. Please message us on WhatsApp!");
     }
   };
 
@@ -70,16 +116,16 @@ export function Contact() {
           {/* Left column: Heading & Direct Contact */}
           <div className="lg:col-span-6 space-y-8">
             <p className="text-xs uppercase tracking-[0.28em] text-accent">
-              {CONTACT_CONTENT.eyebrow}
+              {contact.eyebrow}
             </p>
             <SplitText
               as="h2"
               className="font-serif font-normal leading-[1.02] text-text text-[clamp(2.5rem,5.5vw,4.75rem)]"
             >
-              {CONTACT_CONTENT.heading}
+              {contact.heading}
             </SplitText>
             <p className="text-base text-muted max-w-md leading-relaxed">
-              {CONTACT_CONTENT.subtext}
+              {contact.subtext}
             </p>
 
             {/* Prominent WhatsApp CTA */}
@@ -91,21 +137,21 @@ export function Contact() {
                 variant="primary"
                 size="lg"
               >
-                {CONTACT_CONTENT.whatsappLabel}
+                {contact.whatsappLabel}
               </Button>
             </div>
 
-            {/* Direct Details (no street address or opening hours per spec) */}
+            {/* Direct Details */}
             <div className="pt-6 border-t border-line grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm">
               <div>
                 <p className="text-[11px] uppercase tracking-[0.22em] text-muted mb-1">
                   Phone / WhatsApp
                 </p>
                 <a
-                  href={`tel:${SITE_CONFIG.phoneDigits}`}
+                  href={`tel:${contact.phoneDigits}`}
                   className="text-text hover:text-accent transition-colors"
                 >
-                  {SITE_CONFIG.phoneDisplay}
+                  {contact.phoneDisplay}
                 </a>
               </div>
               <div>
@@ -113,24 +159,24 @@ export function Contact() {
                   Email
                 </p>
                 <a
-                  href={`mailto:${SITE_CONFIG.email}`}
+                  href={`mailto:${contact.email}`}
                   className="text-text hover:text-accent transition-colors break-all"
                 >
-                  {SITE_CONFIG.email}
+                  {contact.email}
                 </a>
               </div>
               <div>
                 <p className="text-[11px] uppercase tracking-[0.22em] text-muted mb-1">
                   Location
                 </p>
-                <p className="text-text">Point Pedro | Jaffna</p>
+                <p className="text-text">{contact.locationShort}</p>
               </div>
               <div>
                 <p className="text-[11px] uppercase tracking-[0.22em] text-muted mb-1">
                   Socials
                 </p>
                 <div className="flex flex-wrap gap-3">
-                  {CONTACT_CONTENT.socials.map((s) => (
+                  {contact.socials.map((s) => (
                     <a
                       key={s.label}
                       href={s.href}
@@ -152,6 +198,18 @@ export function Contact() {
               onSubmit={handleSubmit}
               className="border border-line bg-bg p-6 sm:p-10 space-y-6"
             >
+              {/* Hidden honeypot */}
+              <input
+                type="text"
+                name="company_website"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+                className="hidden"
+                aria-hidden="true"
+              />
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <label className="block space-y-2">
                   <span className="text-[11px] uppercase tracking-[0.22em] text-muted">
@@ -160,6 +218,7 @@ export function Contact() {
                   <input
                     type="text"
                     required
+                    maxLength={100}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Karthik / Family"
@@ -174,10 +233,39 @@ export function Contact() {
                   <input
                     type="tel"
                     required
+                    maxLength={40}
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+94 7X XXX XXXX"
                     className="w-full bg-transparent border-b border-line py-2.5 text-sm text-text placeholder:text-muted/50 focus:border-accent focus:outline-none transition-colors"
+                  />
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <label className="block space-y-2">
+                  <span className="text-[11px] uppercase tracking-[0.22em] text-muted">
+                    Email (Optional)
+                  </span>
+                  <input
+                    type="email"
+                    maxLength={120}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="w-full bg-transparent border-b border-line py-2.5 text-sm text-text placeholder:text-muted/50 focus:border-accent focus:outline-none transition-colors"
+                  />
+                </label>
+
+                <label className="block space-y-2">
+                  <span className="text-[11px] uppercase tracking-[0.22em] text-muted">
+                    Preferred Date
+                  </span>
+                  <input
+                    type="date"
+                    value={preferredDate}
+                    onChange={(e) => setPreferredDate(e.target.value)}
+                    className="w-full bg-bg border-b border-line py-2.5 text-sm text-text focus:border-accent focus:outline-none transition-colors"
                   />
                 </label>
               </div>
@@ -187,8 +275,8 @@ export function Contact() {
                   Service / Occasion
                 </span>
                 <select
-                  value={service}
-                  onChange={(e) => setService(e.target.value)}
+                  value={shootType}
+                  onChange={(e) => setShootType(e.target.value)}
                   className="w-full bg-bg border-b border-line py-2.5 text-sm text-text focus:border-accent focus:outline-none transition-colors"
                 >
                   <option>Wedding Photography</option>
@@ -208,9 +296,10 @@ export function Contact() {
                 <textarea
                   rows={4}
                   required
+                  maxLength={1000}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Tell us about your event date, venue in Jaffna or Sri Lanka, and what you have in mind..."
+                  placeholder="Tell us about your event venue in Jaffna or Sri Lanka, and what you have in mind..."
                   className="w-full bg-transparent border-b border-line py-2.5 text-sm text-text placeholder:text-muted/50 focus:border-accent focus:outline-none transition-colors resize-none"
                 />
               </label>
@@ -232,21 +321,7 @@ export function Contact() {
                 )}
                 {status === "error" && (
                   <p className="text-xs text-red-400">
-                    Could not send right now. Please message us on WhatsApp!
-                  </p>
-                )}
-                {status === "unconfigured" && (
-                  <p className="text-xs text-muted">
-                    Form endpoint not set yet — please use{" "}
-                    <a
-                      href={whatsappHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-accent underline"
-                    >
-                      WhatsApp
-                    </a>{" "}
-                    directly.
+                    {errorMsg || "Could not send right now. Please message us on WhatsApp!"}
                   </p>
                 )}
               </div>

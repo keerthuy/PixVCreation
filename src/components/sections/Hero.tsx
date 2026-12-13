@@ -10,7 +10,11 @@ import { Button } from "@/components/ui/Button";
 import { GearVisual } from "@/components/gear/GearVisual";
 import { useSmoothScroll } from "@/components/layout/SmoothScroll";
 
-export function Hero() {
+export function Hero({
+  content = HERO_CONTENT,
+}: {
+  content?: typeof HERO_CONTENT;
+}) {
   const { scrollTo, preloaderDone, prefersReducedMotion } = useSmoothScroll();
 
   const mainBody = GEAR_ITEMS[0]; // Sony A7 IV
@@ -29,10 +33,10 @@ export function Hero() {
           initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
           animate={preloaderDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
           transition={{ duration: 0.65, ease: MOTION_EASE }}
-          className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-4 py-1.5 text-[11px] uppercase tracking-[0.24em] text-amber-300/90 mb-7"
+          className="inline-flex items-center gap-2 rounded-full border border-accent-rose/20 bg-white/[0.04] px-4 py-1.5 text-[11px] uppercase tracking-[0.24em] text-accent-rose mb-7"
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-          <span>{HERO_CONTENT.subline}</span>
+          <span className="w-1.5 h-1.5 rounded-full bg-accent-rose animate-pulse" />
+          <span>{content.subline}</span>
         </motion.div>
 
         {/* Word-by-word Blur + Slide Headline */}
@@ -42,7 +46,7 @@ export function Hero() {
           ready={preloaderDone}
           className="font-sans font-medium tracking-[-0.04em] leading-[0.98] text-[#ede8df] text-[clamp(2.85rem,7.2vw,6.25rem)] max-w-4xl"
         >
-          {HERO_CONTENT.headline}
+          {content.headline}
         </RevealText>
 
         {/* Subtext */}

@@ -34,9 +34,9 @@ export function GlowBackground({
         )}
       />
 
-      {/* Secondary soft warm edge glow */}
+      {/* Secondary soft rose edge glow */}
       {variant === "hero" && (
-        <div className="absolute -bottom-32 -left-24 w-[420px] h-[420px] rounded-full bg-orange-600/12 blur-[120px]" />
+        <div className="absolute -bottom-32 -left-24 w-[420px] h-[420px] rounded-full bg-accent-rose/12 blur-[120px]" />
       )}
 
       {/* Animated diagonal light streak across top-right (Hero) */}

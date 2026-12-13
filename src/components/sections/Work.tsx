@@ -198,7 +198,11 @@ function WorkCard({
   );
 }
 
-export function Work() {
+export function Work({
+  projects = WORK_PROJECTS,
+}: {
+  projects?: WorkProject[];
+}) {
   const [activeCategory, setActiveCategory] = useState<WorkCategory>("All");
   const [selectedProject, setSelectedProject] = useState<WorkProject | null>(
     null
@@ -206,9 +210,9 @@ export function Work() {
   const { prefersReducedMotion } = useSmoothScroll();
 
   const filteredProjects = useMemo(() => {
-    if (activeCategory === "All") return WORK_PROJECTS;
-    return WORK_PROJECTS.filter((p) => p.category === activeCategory);
-  }, [activeCategory]);
+    if (activeCategory === "All") return projects;
+    return projects.filter((p) => p.category === activeCategory);
+  }, [activeCategory, projects]);
 
   useEffect(() => {
     const timer = setTimeout(() => {

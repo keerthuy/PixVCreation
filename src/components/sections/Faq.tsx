@@ -2,11 +2,11 @@
 
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { FAQ_ITEMS } from "@/data/content";
+import { FAQ_ITEMS, FaqItem } from "@/data/content";
 import { MOTION_EASE } from "@/lib/motion";
 
-export function Faq() {
-  const [openId, setOpenId] = useState<string | null>(FAQ_ITEMS[0].id);
+export function Faq({ items = FAQ_ITEMS }: { items?: FaqItem[] }) {
+  const [openId, setOpenId] = useState<string | null>(items[0]?.id ?? null);
 
   return (
     <section
@@ -24,7 +24,7 @@ export function Faq() {
         </div>
 
         <div className="divide-y divide-white/10 border-y border-white/10">
-          {FAQ_ITEMS.map((item) => {
+          {items.map((item) => {
             const isOpen = openId === item.id;
             return (
               <div key={item.id} className="py-5">
