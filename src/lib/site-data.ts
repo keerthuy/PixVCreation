@@ -211,7 +211,11 @@ export async function getSiteData(): Promise<SiteDataPayload> {
       | (Partial<typeof HERO_CONTENT> & { subheadline?: string })
       | undefined;
     const aboutOverride = contentMap.get("about") as
-      | (Partial<typeof ABOUT_CONTENT> & { bio?: string })
+      | (Partial<typeof ABOUT_CONTENT> & {
+          bio?: string;
+          email?: string;
+          socials?: Partial<typeof ABOUT_CONTENT.ownerSocials>;
+        })
       | undefined;
     const servicesRaw = contentMap.get("services") as
       | BentoServiceItem[]
@@ -245,18 +249,36 @@ export async function getSiteData(): Promise<SiteDataPayload> {
         ? faqRaw.items
         : [];
 
+    const ALLOWED_SOCIALS = new Set(["instagram", "facebook", "tiktok"]);
     let socialsList = FALLBACK_PAYLOAD.contact.socials;
     if (Array.isArray(socialsRaw) && socialsRaw.length > 0) {
-      socialsList = socialsRaw;
+      const filtered = socialsRaw.filter((s) =>
+        ALLOWED_SOCIALS.has(s.label.toLowerCase())
+      );
+      if (filtered.length > 0) socialsList = filtered;
     } else if (socialsRaw && typeof socialsRaw === "object") {
       const mapped = Object.entries(socialsRaw)
-        .filter(([, href]) => typeof href === "string" && href.trim().length > 0)
+        .filter(
+          ([key, href]) =>
+            ALLOWED_SOCIALS.has(key.toLowerCase()) &&
+            typeof href === "string" &&
+            href.trim().length > 0
+        )
         .map(([key, href]) => ({
-          label: key.charAt(0).toUpperCase() + key.slice(1),
+          label: key.toLowerCase() === "tiktok" ? "TikTok" : key.charAt(0).toUpperCase() + key.slice(1),
           href,
           handle: href,
         }));
       if (mapped.length > 0) {
+        const hasTikTok = mapped.some(
+          (s) => s.label.toLowerCase() === "tiktok"
+        );
+        if (!hasTikTok) {
+          const fallbackTikTok = FALLBACK_PAYLOAD.contact.socials.find(
+            (s) => s.label.toLowerCase() === "tiktok"
+          );
+          if (fallbackTikTok) mapped.push(fallbackTikTok);
+        }
         socialsList = mapped;
       }
     }
@@ -286,8 +308,17 @@ export async function getSiteData(): Promise<SiteDataPayload> {
         ? {
             ...ABOUT_CONTENT,
             ...aboutOverride,
+            ownerName: (aboutOverride.ownerName ?? ABOUT_CONTENT.ownerName).toUpperCase(),
             story:
               aboutOverride.bio ?? aboutOverride.story ?? ABOUT_CONTENT.story,
+            ownerEmail:
+              aboutOverride.email ??
+              aboutOverride.ownerEmail ??
+              ABOUT_CONTENT.ownerEmail,
+            ownerSocials: {
+              ...ABOUT_CONTENT.ownerSocials,
+              ...(aboutOverride.socials ?? {}),
+            },
           }
         : ABOUT_CONTENT,
       services: servicesList.length > 0 ? servicesList : BENTO_SERVICES,

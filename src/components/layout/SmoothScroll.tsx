@@ -82,20 +82,51 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
     lenisRef.current?.start();
   }, []);
 
-  const scrollTo = useCallback((target: string | number | HTMLElement) => {
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(target, { duration: 1.2 });
-      return;
-    }
-    if (typeof target === "number") {
-      window.scrollTo({ top: target, behavior: "smooth" });
-    } else if (typeof target === "string") {
-      const el = document.querySelector(target);
-      el?.scrollIntoView({ behavior: "smooth" });
-    } else {
-      target.scrollIntoView({ behavior: "smooth" });
-    }
-  }, []);
+  const scrollTo = useCallback(
+    (target: string | number | HTMLElement) => {
+      const jump = () => {
+        if (typeof target === "number") {
+          if (lenisRef.current) {
+            lenisRef.current.scrollTo(target, { immediate: true });
+          } else {
+            window.scrollTo({ top: target, behavior: "auto" });
+          }
+          return;
+        }
+        const el =
+          typeof target === "string" ? document.querySelector(target) : target;
+        if (!el) return;
+        if (lenisRef.current) {
+          lenisRef.current.scrollTo(el as HTMLElement, { immediate: true });
+        } else {
+          el.scrollIntoView({ behavior: "auto" });
+        }
+      };
+
+      if (prefersReducedMotion) {
+        jump();
+        return;
+      }
+
+      const main = document.getElementById("main-content");
+      if (!main) {
+        jump();
+        return;
+      }
+
+      main.style.transition = "opacity 240ms cubic-bezier(0.22, 1, 0.36, 1)";
+      main.style.opacity = "0";
+
+      setTimeout(() => {
+        jump();
+        requestAnimationFrame(() => {
+          main.style.transition = "opacity 320ms cubic-bezier(0.22, 1, 0.36, 1)";
+          main.style.opacity = "1";
+        });
+      }, 240);
+    },
+    [prefersReducedMotion]
+  );
 
   return (
     <SmoothScrollContext.Provider

@@ -1,9 +1,7 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import Image from "next/image";
-import { gsap, useGSAP } from "@/lib/gsap";
-import { useSmoothScroll } from "@/components/layout/SmoothScroll";
 
 const FILM_FRAMES = [
   { src: "/images/wedding-3.jpg", label: "01 · WEDDING" },
@@ -15,42 +13,71 @@ const FILM_FRAMES = [
 ];
 
 export function FilmStripGallery() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const { prefersReducedMotion } = useSmoothScroll();
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const [isDragging, setIsDragging] = useState(false);
 
-  useGSAP(
-    () => {
-      if (prefersReducedMotion || !sectionRef.current || !trackRef.current) return;
+  const dragState = useRef({
+    active: false,
+    startX: 0,
+    scrollLeft: 0,
+    velocity: 0,
+    lastX: 0,
+    lastTime: 0,
+    moved: 0,
+    rafId: 0,
+  });
 
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 1024px)", () => {
-        const track = trackRef.current;
-        if (!track) return;
-        const distance = track.scrollWidth - window.innerWidth + 120;
+  const stopInertia = () => {
+    if (dragState.current.rafId) {
+      cancelAnimationFrame(dragState.current.rafId);
+      dragState.current.rafId = 0;
+    }
+  };
 
-        gsap.to(track, {
-          x: -Math.max(200, distance),
-          ease: "none",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 10%",
-            end: () => `+=${Math.max(600, distance)}`,
-            pin: true,
-            scrub: true,
-            invalidateOnRefresh: true,
-          },
-        });
-      });
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!scrollerRef.current) return;
+    stopInertia();
+    dragState.current.active = true;
+    dragState.current.startX = e.clientX;
+    dragState.current.lastX = e.clientX;
+    dragState.current.lastTime = performance.now();
+    dragState.current.scrollLeft = scrollerRef.current.scrollLeft;
+    dragState.current.velocity = 0;
+    dragState.current.moved = 0;
+    setIsDragging(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
 
-      return () => mm.revert();
-    },
-    { scope: sectionRef, dependencies: [prefersReducedMotion] }
-  );
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragState.current.active || !scrollerRef.current) return;
+    const dx = e.clientX - dragState.current.startX;
+    dragState.current.moved = Math.max(dragState.current.moved, Math.abs(dx));
+    scrollerRef.current.scrollLeft = dragState.current.scrollLeft - dx;
+
+    const now = performance.now();
+    const dt = Math.max(1, now - dragState.current.lastTime);
+    dragState.current.velocity = (e.clientX - dragState.current.lastX) / dt;
+    dragState.current.lastX = e.clientX;
+    dragState.current.lastTime = now;
+  };
+
+  const handlePointerEnd = () => {
+    if (!dragState.current.active) return;
+    dragState.current.active = false;
+    setIsDragging(false);
+
+    let v = dragState.current.velocity * 18;
+    const step = () => {
+      if (!scrollerRef.current || Math.abs(v) < 0.4) return;
+      scrollerRef.current.scrollLeft -= v;
+      v *= 0.94;
+      dragState.current.rafId = requestAnimationFrame(step);
+    };
+    dragState.current.rafId = requestAnimationFrame(step);
+  };
 
   return (
     <section
-      ref={sectionRef}
       aria-label="35mm Film strip gallery"
       className="relative py-20 sm:py-24 bg-[#0b0b0c] overflow-hidden border-t border-white/10"
     >
@@ -63,13 +90,13 @@ export function FilmStripGallery() {
             Moments in Motion
           </h2>
         </div>
-        <span className="hidden lg:inline text-[11px] font-mono uppercase tracking-[0.22em] text-[#9a948a]">
-          Scroll to advance strip →
+        <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#9a948a]">
+          Drag or swipe strip ↔
         </span>
       </div>
 
       {/* Film Strip Container */}
-      <div className="border-y border-white/15 bg-[#121214] py-4">
+      <div className="border-y border-white/15 bg-[#121214] py-4 select-none">
         {/* Top Sprocket Holes */}
         <div
           aria-hidden="true"
@@ -81,13 +108,24 @@ export function FilmStripGallery() {
         />
 
         <div
-          ref={trackRef}
-          className="flex gap-6 px-5 sm:px-8 lg:px-12 overflow-x-auto lg:overflow-visible no-scrollbar"
+          ref={scrollerRef}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerEnd}
+          onPointerCancel={handlePointerEnd}
+          className={`flex gap-6 px-5 sm:px-8 lg:px-12 overflow-x-auto no-scrollbar touch-pan-y ${
+            isDragging ? "cursor-grabbing" : "cursor-grab"
+          }`}
         >
           {FILM_FRAMES.map((frame, idx) => (
             <div
               key={frame.label}
-              className="shrink-0 w-72 sm:w-80 space-y-2 transition-transform duration-500 hover:scale-[1.02]"
+              onClick={(e) => {
+                if (dragState.current.moved > 8) {
+                  e.preventDefault();
+                }
+              }}
+              className="shrink-0 w-72 sm:w-80 space-y-2 transition-transform duration-300 hover:scale-[1.02]"
               style={{
                 transform: `rotate(${idx % 2 === 0 ? "-0.8deg" : "0.8deg"})`,
               }}
@@ -97,7 +135,9 @@ export function FilmStripGallery() {
                   src={frame.src}
                   alt={frame.label}
                   fill
-                  className="object-cover object-top"
+                  loading="lazy"
+                  draggable={false}
+                  className="object-cover object-top pointer-events-none select-none"
                 />
               </div>
               <p className="text-[10px] font-mono tracking-[0.24em] text-amber-400/85">

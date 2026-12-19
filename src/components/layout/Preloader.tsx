@@ -1,39 +1,38 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { SITE_CONFIG } from "@/data/content";
 import { MOTION_EASE } from "@/lib/motion";
 import { useSmoothScroll } from "./SmoothScroll";
 
 const SESSION_KEY = "pixv_preloader_seen";
+const BRAND_LETTERS = "PIX V CREATIONS".split("");
 
 export function Preloader() {
   const { pause, resume, markPreloaderDone, prefersReducedMotion } =
     useSmoothScroll();
-  const [mode, setMode] = useState<"pending" | "full" | "short" | "done">(
-    "pending"
-  );
-  const [showSkip, setShowSkip] = useState(false);
-  const hasPlayedRef = useRef(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  const exitIntro = useCallback(() => {
-    sessionStorage.setItem(SESSION_KEY, "1");
-    setMode("done");
-  }, []);
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const id = requestAnimationFrame(() => {
       if (prefersReducedMotion) {
-        setMode("done");
         markPreloaderDone();
         return;
       }
-      const seen = sessionStorage.getItem(SESSION_KEY) === "1";
+      if (sessionStorage.getItem(SESSION_KEY) === "1") {
+        markPreloaderDone();
+        return;
+      }
       pause();
       document.body.style.overflow = "hidden";
-      setMode(seen ? "short" : "full");
+      setVisible(true);
+
+      const timer = setTimeout(() => {
+        sessionStorage.setItem(SESSION_KEY, "1");
+        setVisible(false);
+      }, 2200);
+
+      return () => clearTimeout(timer);
     });
 
     return () => {
@@ -41,38 +40,6 @@ export function Preloader() {
       document.body.style.overflow = "";
     };
   }, [markPreloaderDone, pause, prefersReducedMotion]);
-
-  useEffect(() => {
-    if (mode === "short") {
-      const timer = setTimeout(exitIntro, 1300);
-      return () => clearTimeout(timer);
-    }
-    if (mode === "full") {
-      const skipTimer = setTimeout(() => setShowSkip(true), 250);
-
-      // Explicitly trigger play (handles browsers requiring programmatic play)
-      const vid = videoRef.current;
-      if (vid) {
-        vid.play().catch(() => {
-          exitIntro();
-        });
-      }
-
-      // If video has not started playing within 2.5s (e.g. slow network), exit cleanly
-      const stallTimer = setTimeout(() => {
-        if (!hasPlayedRef.current) {
-          exitIntro();
-        }
-      }, 2500);
-
-      const fallbackTimer = setTimeout(exitIntro, 12000);
-      return () => {
-        clearTimeout(skipTimer);
-        clearTimeout(stallTimer);
-        clearTimeout(fallbackTimer);
-      };
-    }
-  }, [mode, exitIntro]);
 
   const handleExitComplete = () => {
     document.body.style.overflow = "";
@@ -82,69 +49,108 @@ export function Preloader() {
 
   return (
     <AnimatePresence onExitComplete={handleExitComplete}>
-      {(mode === "full" || mode === "short") && (
+      {visible && (
         <motion.div
           key="pixv-preloader"
-          aria-label="Pix V Creations opening video"
+          aria-label="Loading PIX V CREATIONS"
           initial={{ opacity: 1, clipPath: "inset(0% 0% 0% 0%)" }}
           exit={{
             opacity: 0,
             clipPath: "inset(0% 0% 100% 0%)",
-            transition: { duration: 0.75, ease: MOTION_EASE },
+            transition: { duration: 0.65, ease: MOTION_EASE },
           }}
-          className="fixed inset-0 z-50 bg-[#0b0b0c] flex flex-col items-center justify-center overflow-hidden select-none"
+          className="fixed inset-0 z-50 bg-[#0b0b0c] flex flex-col items-center justify-center px-6 select-none"
         >
-          {mode === "short" ? (
+          {/* Camera Aperture Iris Animation */}
+          <div className="relative flex items-center justify-center mb-7">
             <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: MOTION_EASE }}
-              className="text-center space-y-2 px-6"
+              initial={{ scale: 0.4, opacity: 0.8 }}
+              animate={{ scale: [0.4, 1.3, 1], opacity: [0.8, 0.4, 0.2] }}
+              transition={{ duration: 1.1, ease: MOTION_EASE }}
+              className="absolute w-28 h-28 rounded-full bg-amber-500/30 blur-2xl"
+            />
+            <motion.svg
+              viewBox="0 0 100 100"
+              className="w-20 h-20 text-amber-400"
+              initial={{ scale: 0.5, rotate: -60, opacity: 0 }}
+              animate={{ scale: 1, rotate: 0, opacity: 1 }}
+              transition={{ duration: 0.9, ease: MOTION_EASE }}
+              aria-hidden="true"
             >
-              <p className="font-sans text-2xl sm:text-3xl font-medium tracking-[0.18em] uppercase text-[#ede8df]">
-                {SITE_CONFIG.name}
-              </p>
-              <p className="text-[10px] uppercase tracking-[0.35em] text-amber-400">
-                {SITE_CONFIG.tagline}
-              </p>
-            </motion.div>
-          ) : (
-            <>
-              <video
-                ref={videoRef}
-                autoPlay
-                muted
-                playsInline
-                preload="auto"
-                poster="/images/hero-logo.jpg"
-                onPlaying={() => {
-                  hasPlayedRef.current = true;
-                }}
-                onEnded={exitIntro}
-                onError={exitIntro}
-                className="w-full h-full object-cover"
-              >
-                <source src="/videos/intro.mp4" type="video/mp4" />
-              </video>
-
-              <div
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b0b0c]/55 via-transparent to-[#0b0b0c]/30"
-                aria-hidden="true"
+              <circle
+                cx="50"
+                cy="50"
+                r="44"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.25"
+                strokeOpacity="0.45"
               />
+              <motion.circle
+                cx="50"
+                cy="50"
+                r="14"
+                fill="none"
+                stroke="#ede8df"
+                strokeWidth="1.5"
+                initial={{ scale: 0.2 }}
+                animate={{ scale: 1 }}
+                transition={{ duration: 0.7, delay: 0.2, ease: MOTION_EASE }}
+              />
+              {[
+                "M50 6 L58 36",
+                "M88 28 L60 44",
+                "M88 72 L58 58",
+                "M50 94 L42 64",
+                "M12 72 L40 56",
+                "M12 28 L42 42",
+              ].map((d, i) => (
+                <motion.path
+                  key={d}
+                  d={d}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.35"
+                  strokeLinecap="round"
+                  initial={{ pathLength: 0 }}
+                  animate={{ pathLength: 1 }}
+                  transition={{
+                    duration: 0.6,
+                    delay: 0.15 + i * 0.05,
+                    ease: MOTION_EASE,
+                  }}
+                />
+              ))}
+            </motion.svg>
+          </div>
 
-              <motion.button
-                type="button"
-                onClick={exitIntro}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: showSkip ? 1 : 0, y: showSkip ? 0 : 8 }}
-                transition={{ duration: 0.35, ease: MOTION_EASE }}
-                className="fixed bottom-8 right-6 sm:right-10 z-20 rounded-full px-5 py-2 border border-white/15 bg-[#0b0b0c]/80 backdrop-blur-md text-[11px] uppercase tracking-[0.22em] text-[#ede8df] hover:border-amber-400 hover:text-amber-300 transition-colors cursor-pointer"
-                style={{ pointerEvents: showSkip ? "auto" : "none" }}
+          {/* Letter-by-letter PIX V CREATIONS wordmark */}
+          <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5 font-sans text-xl sm:text-3xl font-medium tracking-[0.26em] text-[#ede8df]">
+            {BRAND_LETTERS.map((char, idx) => (
+              <motion.span
+                key={idx}
+                initial={{ opacity: 0, y: 10, filter: "blur(6px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                transition={{
+                  duration: 0.4,
+                  delay: 0.45 + idx * 0.045,
+                  ease: MOTION_EASE,
+                }}
+                className={char === " " ? "w-2.5 sm:w-3.5" : undefined}
               >
-                Skip Intro →
-              </motion.button>
-            </>
-          )}
+                {char}
+              </motion.span>
+            ))}
+          </div>
+
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 0.75 }}
+            transition={{ duration: 0.45, delay: 1.15 }}
+            className="mt-3 text-[10px] uppercase tracking-[0.35em] text-amber-400"
+          >
+            Point Pedro · Jaffna
+          </motion.p>
         </motion.div>
       )}
     </AnimatePresence>

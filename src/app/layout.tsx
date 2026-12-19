@@ -41,10 +41,10 @@ const notoSansTamil = Noto_Sans_Tamil({
 export const metadata: Metadata = {
   title: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline} | ${SITE_CONFIG.locationShort}`,
   description:
-    "Pix V Creations is a photography and videography studio in Point Pedro, Jaffna, Sri Lanka — weddings, heirloom photo albums, puberty ceremonies, model shoots, product photography, graphic design, and digital invitations.",
+    "PIX V CREATIONS is a photography and videography studio in Point Pedro, Jaffna, Sri Lanka — weddings, puberty ceremonies, model shoots, product photography, graphic design, and digital invitations.",
   keywords: [
+    "PIX V CREATIONS",
     "Pix V Creations",
-    "PixV Creations",
     "Jaffna photography",
     "Point Pedro photographer",
     "Tamil wedding photography Sri Lanka",

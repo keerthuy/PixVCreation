@@ -33,6 +33,7 @@ export function Contact({
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [shootType, setShootType] = useState("Wedding Photography");
+  const [customShootType, setCustomShootType] = useState("");
   const [preferredDate, setPreferredDate] = useState("");
   const [message, setMessage] = useState("");
   const [honeypot, setHoneypot] = useState("");
@@ -56,10 +57,21 @@ export function Contact({
     const cleanPhone = phone.trim();
     const cleanEmail = email.trim();
     const cleanMessage = message.trim();
+    const finalShootType =
+      shootType === "Other" ? customShootType.trim() : shootType;
 
-    if (cleanName.length < 2 || cleanPhone.length < 6 || cleanMessage.length < 5) {
+    if (
+      cleanName.length < 2 ||
+      cleanPhone.length < 6 ||
+      cleanMessage.length < 5 ||
+      (shootType === "Other" && finalShootType.length < 2)
+    ) {
       setStatus("error");
-      setErrorMsg("Please fill in your name, phone number, and a short message.");
+      setErrorMsg(
+        shootType === "Other" && finalShootType.length < 2
+          ? "Please specify the service you are looking for."
+          : "Please fill in your name, phone number, and a short message."
+      );
       return;
     }
 
@@ -78,7 +90,7 @@ export function Contact({
           name: cleanName.slice(0, 100),
           phone: cleanPhone.slice(0, 40),
           email: cleanEmail ? cleanEmail.slice(0, 120) : null,
-          shoot_type: shootType,
+          shoot_type: finalShootType.slice(0, 100),
           preferred_date: preferredDate || null,
           message: cleanMessage.slice(0, 1000),
           status: "new",
@@ -95,6 +107,7 @@ export function Contact({
       setName("");
       setPhone("");
       setEmail("");
+      setCustomShootType("");
       setPreferredDate("");
       setMessage("");
     } catch {
@@ -286,8 +299,26 @@ export function Contact({
                   <option>Product Photography</option>
                   <option>Videography</option>
                   <option>Photo Album / Graphic Design / Digital Invite</option>
+                  <option value="Other">Other</option>
                 </select>
               </label>
+
+              {shootType === "Other" && (
+                <label className="block space-y-2">
+                  <span className="text-[11px] uppercase tracking-[0.22em] text-muted">
+                    Specify Your Service
+                  </span>
+                  <input
+                    type="text"
+                    required
+                    maxLength={100}
+                    value={customShootType}
+                    onChange={(e) => setCustomShootType(e.target.value)}
+                    placeholder="e.g. Housewarming, Graduation, Drone Reel..."
+                    className="w-full bg-transparent border-b border-line py-2.5 text-sm text-text placeholder:text-muted/50 focus:border-accent focus:outline-none transition-colors"
+                  />
+                </label>
+              )}
 
               <label className="block space-y-2">
                 <span className="text-[11px] uppercase tracking-[0.22em] text-muted">

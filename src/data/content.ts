@@ -72,7 +72,7 @@ export interface SocialLink {
 export const FORM_ENDPOINT = process.env.NEXT_PUBLIC_FORM_ENDPOINT ?? "";
 
 export const SITE_CONFIG = {
-  name: "Pix V Creations",
+  name: "PIX V CREATIONS",
   tagline: "Your Story ~ Our Vision",
   locationShort: "Point Pedro, Jaffna",
   locationFull: "Point Pedro, Jaffna, Sri Lanka",
@@ -80,8 +80,8 @@ export const SITE_CONFIG = {
   phoneDigits: "94766924113",
   email: "pixvcreations@gmail.com",
   whatsappPrefill:
-    "Vanakkam Pix V Creations! I would like to inquire about booking a photography/videography session.",
-  copyright: "© 2026 Pix V Creations",
+    "Vanakkam PIX V CREATIONS! I would like to inquire about booking a photography/videography session.",
+  copyright: "© 2026 PIX V CREATIONS",
   physicalShopNote: "",
 } as const;
 
@@ -111,14 +111,23 @@ export const ABOUT_CONTENT = {
   eyebrow: "The Studio",
   heading: "Rooted in Jaffna. Crafted for Generations.",
   story:
-    "Pix V Creations is a Point Pedro photography and videography studio dedicated to preserving Tamil family traditions, intimate milestones, and modern brand stories with cinematic restraint and timeless warmth.",
-  ownerName: "Vanu",
+    "PIX V CREATIONS is a Point Pedro photography and videography studio dedicated to preserving Tamil family traditions, intimate milestones, and modern brand stories with cinematic restraint and timeless warmth.",
+  ownerName: "VANU",
   ownerRole: "Founder & Lead Visual Storyteller",
   ownerBio:
-    "Led by Vanu in Point Pedro, Jaffna, Pix V Creations blends classical composition with cinema-grade optics and motion to turn weddings, family ceremonies, and brand stories into lasting visual heirlooms.",
+    "Led by VANU in Point Pedro, Jaffna, PIX V CREATIONS blends classical composition with cinema-grade optics and motion to turn weddings, family ceremonies, and brand stories into lasting visual heirlooms.",
+  // [TODO: Replace with Vanu's personal email in Supabase site_content -> about.email]
+  ownerEmail: "vanu@pixvcreations.com",
+  ownerSocials: {
+    instagram: "https://www.instagram.com/pix_v_creations/",
+    facebook: "https://www.facebook.com/profile.php?id=61574075222950",
+    tiktok: "https://www.tiktok.com/@pix_v_creations?lang=en",
+    youtube: "",
+    whatsapp: "https://wa.me/94766924113",
+  },
   ownerPortrait: {
     src: "/images/owner-portrait.jpg",
-    alt: "Vanu, founder of Pix V Creations, holding a camera by the coast in Point Pedro, Jaffna",
+    alt: "VANU, founder of PIX V CREATIONS, holding a camera by the coast in Point Pedro, Jaffna",
     width: 900,
     height: 1125,
   } satisfies MediaAsset,
