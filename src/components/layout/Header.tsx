@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
+import Image from "next/image";
 import { NAV_ITEMS, SITE_CONFIG } from "@/data/content";
 import { MOTION_EASE } from "@/lib/motion";
 import { useSmoothScroll } from "./SmoothScroll";
@@ -45,7 +46,13 @@ export function Header() {
             className="flex items-center gap-2.5 group"
             data-cursor="pointer"
           >
-            <span className="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_10px_rgba(245,158,11,0.8)]" />
+            <Image
+              src="/images/pixv-logo-brand.png"
+              alt=""
+              width={378}
+              height={413}
+              className="h-9 w-9 shrink-0 object-contain"
+            />
             <span className="font-sans text-sm sm:text-base font-medium tracking-[-0.02em] text-[#ede8df] group-hover:text-amber-300 transition-colors">
               {SITE_CONFIG.name}
             </span>

@@ -6,11 +6,11 @@ import { Cursor } from "@/components/layout/Cursor";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Hero } from "@/components/sections/Hero";
+import { ShowcaseSlider } from "@/components/ShowcaseSlider";
 import { About } from "@/components/sections/About";
 import { ServicesBento } from "@/components/sections/ServicesBento";
 import { LensRingSection } from "@/components/sections/LensRingSection";
 import { ShowcaseCarousel } from "@/components/sections/ShowcaseCarousel";
-import { FilmStripGallery } from "@/components/sections/FilmStripGallery";
 import { Work } from "@/components/sections/Work";
 import { ColorGradingSlider } from "@/components/sections/ColorGradingSlider";
 import { InteractiveMoodBoard } from "@/components/sections/InteractiveMoodBoard";
@@ -36,12 +36,12 @@ export default async function HomePage() {
       <Header />
       <main id="main-content">
         <Hero content={data.hero} />
+        <ShowcaseSlider />
         <About content={data.about} />
         <ShutterDivider />
         <ServicesBento items={data.services} />
         <LensRingSection />
         <ShowcaseCarousel />
-        <FilmStripGallery />
         <Work projects={data.projects} />
         <ColorGradingSlider />
         <InteractiveMoodBoard />

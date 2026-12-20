@@ -134,6 +134,8 @@ export function LensRingSection() {
                 src="/images/wedding-2.jpg"
                 alt="Traditional Tamil wedding couple framed through Sigma optics"
                 fill
+                sizes="(max-width: 1024px) 100vw, 60vw"
+                quality={95}
                 className="object-cover object-top"
               />
             </div>

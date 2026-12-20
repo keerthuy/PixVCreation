@@ -168,6 +168,8 @@ export function InteractiveMoodBoard() {
                     src={activeMood.previewImage}
                     alt={`${activeMood.label} photography mood preview`}
                     fill
+                    sizes="(max-width: 1024px) 100vw, 60vw"
+                    quality={95}
                     className={cn(
                       "object-cover object-top transition-all duration-500",
                       activeMood.filterClass

@@ -106,6 +106,8 @@ export function ShowcaseCarousel() {
                     src={slide.src}
                     alt={slide.title}
                     fill
+                    sizes="(max-width: 1200px) 100vw, 1200px"
+                    quality={95}
                     className="object-cover object-top"
                   />
                 )}

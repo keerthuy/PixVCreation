@@ -2,6 +2,7 @@
 
 import React from "react";
 import { motion } from "motion/react";
+import Image from "next/image";
 import { GEAR_ITEMS, HERO_CONTENT } from "@/data/content";
 import { MOTION_EASE } from "@/lib/motion";
 import { GlowBackground } from "@/components/ui/GlowBackground";
@@ -26,6 +27,15 @@ export function Hero({
       className="relative min-h-screen w-full flex flex-col justify-center overflow-hidden bg-[#0b0b0c] pt-28 pb-16 sm:pt-32 sm:pb-20"
     >
       <GlowBackground variant="hero" />
+
+      <Image
+        src="/images/pixv-logo-brand.png"
+        alt=""
+        width={378}
+        height={413}
+        loading="eager"
+        className="pointer-events-none absolute -right-32 top-[20%] z-0 w-[min(88vw,34rem)] max-w-none opacity-[0.1] select-none md:-right-20"
+      />
 
       <div className="relative z-10 mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12 flex flex-col items-center text-center">
         {/* Eyebrow Pill */}

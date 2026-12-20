@@ -52,6 +52,8 @@ export function ColorGradingSlider() {
             src="/images/wedding-1.jpg"
             alt="Color-graded Tamil wedding portrait"
             fill
+            sizes="(max-width: 1100px) 100vw, 1100px"
+            quality={95}
             className="object-cover object-top pointer-events-none"
           />
 
@@ -64,6 +66,8 @@ export function ColorGradingSlider() {
               src="/images/wedding-1.jpg"
               alt="Raw flat profile wedding portrait"
               fill
+              sizes="(max-width: 1100px) 100vw, 1100px"
+              quality={95}
               className="object-cover object-top saturate-[0.35] contrast-[0.78] brightness-[1.06]"
             />
             <span className="absolute top-4 left-4 rounded-full bg-[#0b0b0c]/80 border border-white/15 px-3 py-1 text-[10px] font-mono uppercase tracking-[0.2em] text-[#ede8df]">
