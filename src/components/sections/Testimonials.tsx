@@ -306,7 +306,7 @@ export function Testimonials({
                   className="w-full rounded-full bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-[#0b0b0c] py-3 text-xs font-semibold uppercase tracking-[0.2em] transition-colors cursor-pointer"
                   data-cursor="pointer"
                 >
-                  {submitting ? "Submitting..." : "Submit Website Review"}
+                  {submitting ? "Submitting..." : "Submit"}
                 </button>
 
                 {errorMsg && (

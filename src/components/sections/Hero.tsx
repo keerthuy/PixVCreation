@@ -24,7 +24,7 @@ export function Hero({
   return (
     <section
       id="hero"
-      className="relative min-h-screen w-full flex flex-col justify-center overflow-hidden bg-[#0b0b0c] pt-28 pb-16 sm:pt-32 sm:pb-20"
+      className="relative min-h-screen w-full flex flex-col justify-center overflow-hidden bg-[#0b0b0c] pt-20 pb-14 sm:pt-24 sm:pb-16"
     >
       <GlowBackground variant="hero" />
 
@@ -34,7 +34,7 @@ export function Hero({
         width={378}
         height={413}
         loading="eager"
-        className="pointer-events-none absolute -right-32 top-[20%] z-0 w-[min(88vw,34rem)] max-w-none opacity-[0.1] select-none md:-right-20"
+        className="pointer-events-none absolute left-1/2 top-1/2 z-0 w-[min(88vw,34rem)] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-[0.1] select-none"
       />
 
       <div className="relative z-10 mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12 flex flex-col items-center text-center">
