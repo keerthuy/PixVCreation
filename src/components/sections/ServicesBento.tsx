@@ -24,9 +24,12 @@ export function ServicesBento({
 }) {
   const serviceSlides: Testimonial[] = items.map((item) => ({
     name: item.title,
-    designation: item.tag,
+    designation: item.tag || "Studio Service",
     quote: item.description,
-    src: SERVICE_IMAGES[item.id] ?? "/images/wedding-1.jpg",
+    src:
+      item.posterUrl?.trim() ||
+      SERVICE_IMAGES[item.id] ||
+      "/images/wedding-1.jpg",
   }));
 
   return (

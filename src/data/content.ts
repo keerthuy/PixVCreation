@@ -696,8 +696,9 @@ export interface BentoServiceItem {
   id: string;
   title: string;
   description: string;
-  tag: string;
-  span: string;
+  tag?: string;
+  span?: string;
+  posterUrl?: string;
 }
 
 export const BENTO_SERVICES: BentoServiceItem[] = [

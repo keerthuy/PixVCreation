@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import React, { useEffect, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   GOOGLE_REVIEW_URL,
   TESTIMONIALS_CONTENT,
@@ -22,8 +22,20 @@ export function Testimonials({
   initialReviews?: ReviewWithRating[];
 }) {
   const reviews = initialReviews.length > 0 ? initialReviews : DEFAULT_REVIEWS;
+  const prefersReducedMotion = useReducedMotion();
   const [active, setActive] = useState(0);
   const [direction, setDirection] = useState(1);
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    if (prefersReducedMotion || isPaused || reviews.length <= 1) return;
+    const timer = setInterval(() => {
+      if (document.visibilityState === "hidden") return;
+      setDirection(1);
+      setActive((i) => (i + 1) % reviews.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [prefersReducedMotion, isPaused, reviews.length]);
 
   // Review submission form state
   const [name, setName] = useState("");
@@ -137,13 +149,25 @@ export function Testimonials({
               </div>
             </div>
 
-            <div className="rounded-3xl border border-white/10 bg-[#141416] p-7 sm:p-10 min-h-[240px] flex flex-col justify-between">
+            <div
+              onMouseEnter={() => setIsPaused(true)}
+              onMouseLeave={() => setIsPaused(false)}
+              className="rounded-3xl border border-white/10 bg-[#141416] p-7 sm:p-10 min-h-[240px] flex flex-col justify-between"
+            >
               <AnimatePresence mode="wait" custom={direction}>
                 <motion.div
                   key={current.id}
-                  initial={{ opacity: 0, x: direction * 24 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: direction * -24 }}
+                  initial={
+                    prefersReducedMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, x: direction * 28, filter: "blur(6px)" }
+                  }
+                  animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+                  exit={
+                    prefersReducedMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, x: direction * -28, filter: "blur(6px)" }
+                  }
                   transition={{
                     duration: MOTION_DURATION.fast,
                     ease: MOTION_EASE,

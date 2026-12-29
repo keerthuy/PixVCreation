@@ -18,14 +18,16 @@ export function ShowcaseSlider({
   const { prefersReducedMotion } = useSmoothScroll();
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const liveSlides: ShowcaseItem[] = projects.map((p) => ({
-    id: `live-${p.id}`,
-    title: p.title.toUpperCase(),
-    label: `${p.category} · ${p.location}`,
-    location: p.location,
-    description: p.caption || `${p.category} in ${p.location}`,
-    image: p.cover.src,
-  }));
+  const liveSlides: ShowcaseItem[] = projects
+    .filter((p) => p.cover.src !== "/images/wedding-3.jpg")
+    .map((p) => ({
+      id: `live-${p.id}`,
+      title: p.title.toUpperCase(),
+      label: `${p.category} · ${p.location}`,
+      location: p.location,
+      description: p.caption || `${p.category} in ${p.location}`,
+      image: p.cover.src,
+    }));
 
   const seenImages = new Set(liveSlides.map((s) => s.image));
   const items: ShowcaseItem[] = [
@@ -81,7 +83,7 @@ export function ShowcaseSlider({
               sizes="100vw"
               quality={100}
               priority={activeIndex === 0}
-              className="object-cover object-top"
+              className="object-cover object-[50%_20%]"
             />
           </motion.div>
         </motion.div>
