@@ -164,10 +164,7 @@ export function Testimonials({
                   </blockquote>
 
                   <div className="pt-2">
-                    <p className="text-sm font-medium tracking-wider text-[#ede8df]">
-                      {current.client}
-                    </p>
-                    <p className="text-xs uppercase tracking-[0.2em] text-amber-400 mt-0.5">
+                    <p className="text-xs uppercase tracking-[0.2em] text-amber-400">
                       {current.occasion}
                     </p>
                   </div>

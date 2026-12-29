@@ -3,7 +3,7 @@
 import React from "react";
 import { motion } from "motion/react";
 import Image from "next/image";
-import { GEAR_ITEMS, HERO_CONTENT } from "@/data/content";
+import { GEAR_ITEMS, HERO_CONTENT, SITE_CONFIG } from "@/data/content";
 import { MOTION_EASE } from "@/lib/motion";
 import { GlowBackground } from "@/components/ui/GlowBackground";
 import { RevealText } from "@/components/ui/RevealText";
@@ -28,6 +28,99 @@ export function Hero({
     >
       <GlowBackground variant="hero" />
 
+      {/* Rotating Subtle Lens Ring + Floating Golden Bokeh Particles */}
+      {!prefersReducedMotion && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+        >
+          <motion.svg
+            viewBox="0 0 400 400"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 42, repeat: Infinity, ease: "linear" }}
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(92vw,42rem)] h-[min(92vw,42rem)] text-amber-400/12"
+          >
+            <circle
+              cx="200"
+              cy="200"
+              r="188"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1"
+              strokeDasharray="6 14"
+            />
+            <circle
+              cx="200"
+              cy="200"
+              r="152"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="0.75"
+              strokeDasharray="24 18"
+            />
+          </motion.svg>
+
+          {[
+            { left: "12%", top: "24%", size: 4, dur: 7, delay: 0 },
+            { left: "24%", top: "68%", size: 3, dur: 8.5, delay: 0.8 },
+            { left: "38%", top: "18%", size: 5, dur: 9, delay: 0.4 },
+            { left: "64%", top: "22%", size: 4, dur: 7.5, delay: 1.2 },
+            { left: "78%", top: "64%", size: 5, dur: 8, delay: 0.6 },
+            { left: "86%", top: "32%", size: 3, dur: 6.5, delay: 1.5 },
+            { left: "52%", top: "78%", size: 4, dur: 9.5, delay: 0.2 },
+            { left: "16%", top: "46%", size: 3, dur: 7.8, delay: 1.0 },
+          ].map((p, idx) => (
+            <motion.span
+              key={idx}
+              style={{ left: p.left, top: p.top, width: p.size, height: p.size }}
+              animate={{
+                y: [0, -24, 0],
+                opacity: [0.15, 0.6, 0.15],
+              }}
+              transition={{
+                duration: p.dur,
+                delay: p.delay,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+              className="absolute rounded-full bg-amber-300/60 shadow-[0_0_8px_rgba(245,158,11,0.6)]"
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Left & Right Viewfinder Ruler / Crosshair HUD (Desktop) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none hidden lg:flex fixed-inset-x-0 absolute inset-y-24 left-6 z-10 flex-col justify-between text-amber-400/25"
+      >
+        <div className="w-4 h-4 border-t border-l border-amber-400/35" />
+        <div className="flex flex-col gap-3">
+          {Array.from({ length: 7 }).map((_, i) => (
+            <span
+              key={i}
+              className={`h-px bg-amber-400/30 ${i === 3 ? "w-5" : "w-2.5"}`}
+            />
+          ))}
+        </div>
+        <div className="w-4 h-4 border-b border-l border-amber-400/35" />
+      </div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none hidden lg:flex absolute inset-y-24 right-6 z-10 flex-col items-end justify-between text-amber-400/25"
+      >
+        <div className="w-4 h-4 border-t border-r border-amber-400/35" />
+        <div className="flex flex-col items-end gap-3">
+          {Array.from({ length: 7 }).map((_, i) => (
+            <span
+              key={i}
+              className={`h-px bg-amber-400/30 ${i === 3 ? "w-5" : "w-2.5"}`}
+            />
+          ))}
+        </div>
+        <div className="w-4 h-4 border-b border-r border-amber-400/35" />
+      </div>
+
       <Image
         src="/images/pixv-logo-brand.png"
         alt=""
@@ -38,36 +131,24 @@ export function Hero({
       />
 
       <div className="relative z-10 mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12 flex flex-col items-center text-center">
-        {/* Eyebrow Pill */}
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-          animate={preloaderDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-          transition={{ duration: 0.65, ease: MOTION_EASE }}
-          className="inline-flex items-center gap-2 rounded-full border border-accent-rose/20 bg-white/[0.04] px-4 py-1.5 text-[11px] uppercase tracking-[0.24em] text-accent-rose mb-7"
-        >
-          <span className="w-1.5 h-1.5 rounded-full bg-accent-rose animate-pulse" />
-          <span>{content.subline}</span>
-        </motion.div>
-
-        {/* Word-by-word Blur + Slide Headline */}
+        {/* Classical Serif Headline: PIX V CREATIONS */}
         <RevealText
           as="h1"
           mode="mount"
           ready={preloaderDone}
-          className="font-sans font-medium tracking-[-0.04em] leading-[0.98] text-[#ede8df] text-[clamp(2.85rem,7.2vw,6.25rem)] max-w-4xl"
+          className="font-serif font-normal uppercase tracking-[0.06em] leading-[0.95] text-[#ede8df] text-[clamp(2.85rem,7.5vw,6.5rem)] max-w-5xl"
         >
-          {content.headline}
+          {SITE_CONFIG.name}
         </RevealText>
 
-        {/* Subtext */}
+        {/* Wide-tracked Tagline: YOUR STORY OUR VISION */}
         <motion.p
           initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
           animate={preloaderDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
           transition={{ duration: 0.7, delay: 0.35, ease: MOTION_EASE }}
-          className="mt-6 text-sm sm:text-base text-[#9a948a] max-w-xl leading-relaxed"
+          className="mt-4 text-xs sm:text-sm uppercase tracking-[0.38em] text-[#d6c7b2]"
         >
-          Cinematic weddings, family milestones, and commercial visual stories
-          crafted in Point Pedro, Jaffna.
+          {content.headline || "YOUR STORY OUR VISION"}
         </motion.p>
 
         {/* CTAs */}
@@ -83,9 +164,9 @@ export function Hero({
               e.preventDefault();
               scrollTo("#contact");
             }}
-            variant="primary"
+            variant="ghost"
             size="lg"
-            className="rounded-full"
+            className="rounded-full bg-amber-500/25 backdrop-blur-xl border border-amber-400/50 text-amber-100 shadow-[0_8px_32px_rgba(245,158,11,0.28)] hover:bg-amber-500/40 hover:text-white"
           >
             Book a shoot
           </Button>
@@ -95,9 +176,9 @@ export function Hero({
               e.preventDefault();
               scrollTo("#work");
             }}
-            variant="outline"
+            variant="ghost"
             size="lg"
-            className="rounded-full"
+            className="rounded-full bg-white/[0.06] backdrop-blur-xl border border-white/20 text-[#ede8df] shadow-[0_8px_32px_rgba(0,0,0,0.45)] hover:bg-white/[0.12] hover:border-amber-400/50 hover:text-white"
           >
             Explore Portfolio
           </Button>

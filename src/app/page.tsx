@@ -11,7 +11,6 @@ import { About } from "@/components/sections/About";
 import { ServicesBento } from "@/components/sections/ServicesBento";
 import { LensRingSection } from "@/components/sections/LensRingSection";
 import { ShowcaseCarousel } from "@/components/sections/ShowcaseCarousel";
-import { Work } from "@/components/sections/Work";
 import { ColorGradingSlider } from "@/components/sections/ColorGradingSlider";
 import { InteractiveMoodBoard } from "@/components/sections/InteractiveMoodBoard";
 import { UseCases } from "@/components/sections/UseCases";
@@ -36,13 +35,12 @@ export default async function HomePage() {
       <Header />
       <main id="main-content">
         <Hero content={data.hero} />
-        <ShowcaseSlider />
+        <ShowcaseSlider projects={data.projects} />
         <About content={data.about} />
         <ShutterDivider />
         <ServicesBento items={data.services} />
         <LensRingSection />
         <ShowcaseCarousel />
-        <Work projects={data.projects} />
         <ColorGradingSlider />
         <InteractiveMoodBoard />
         <UseCases />

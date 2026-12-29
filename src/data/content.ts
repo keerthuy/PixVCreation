@@ -93,8 +93,8 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 export const HERO_CONTENT = {
-  headline: "Your Story, Our Vision",
-  subline: "Photography & Videography · Point Pedro, Jaffna",
+  headline: "PIX V CREATIONS",
+  subline: "Your Story Our Vision",
   ctaLabel: "Book Now",
   scrollLabel: "Scroll to explore",
   backgroundImage: {

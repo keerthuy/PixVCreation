@@ -161,15 +161,16 @@ export function About({
           {/* Right column: Owner Portrait */}
           <div className="lg:col-span-5">
             <ImageReveal
-              parallax={-8}
-              className="aspect-[4/5] w-full rounded-2xl border border-white/10 bg-[#141416]"
+              parallax={0}
+              className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-white/10 bg-[#141416]"
             >
               <Image
                 src={content.ownerPortrait.src}
                 alt={content.ownerPortrait.alt}
-                width={content.ownerPortrait.width}
-                height={content.ownerPortrait.height}
-                className="w-full h-full object-cover object-top"
+                fill
+                sizes="(max-width: 1024px) 100vw, 42vw"
+                priority
+                className="!absolute !inset-0 !h-full !w-full object-cover object-center"
               />
             </ImageReveal>
           </div>

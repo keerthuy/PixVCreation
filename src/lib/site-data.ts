@@ -141,11 +141,11 @@ export async function getSiteData(): Promise<SiteDataPayload> {
       console.warn("[site-data] site_content fallback:", contentRes.error.message);
     }
 
-    // Map projects + project_images (cover first)
+    // Map projects + project_images (cover first) and merge with existing static portfolio
     let projects = FALLBACK_PAYLOAD.projects;
     const rawProjects = (projectsRes.data ?? []) as RawProject[];
     if (!projectsRes.error && rawProjects.length > 0) {
-      projects = rawProjects.map((p) => {
+      const liveProjects: WorkProject[] = rawProjects.map((p) => {
         const imgs = [...(p.project_images ?? [])].sort((a, b) => {
           if (a.is_cover && !b.is_cover) return -1;
           if (!a.is_cover && b.is_cover) return 1;
@@ -183,6 +183,9 @@ export async function getSiteData(): Promise<SiteDataPayload> {
           gallery: gallery.length > 0 ? gallery : [cover],
         };
       });
+      const liveIds = new Set(liveProjects.map((p) => p.id));
+      const existing = FALLBACK_PAYLOAD.projects.filter((p) => !liveIds.has(p.id));
+      projects = [...liveProjects, ...existing];
     }
 
     // Map reviews
@@ -298,10 +301,8 @@ export async function getSiteData(): Promise<SiteDataPayload> {
         ? {
             ...HERO_CONTENT,
             ...heroOverride,
-            subline:
-              heroOverride.subheadline ??
-              heroOverride.subline ??
-              HERO_CONTENT.subline,
+            headline: HERO_CONTENT.headline,
+            subline: HERO_CONTENT.subline,
           }
         : HERO_CONTENT,
       about: aboutOverride
