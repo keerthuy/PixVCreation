@@ -223,7 +223,7 @@ export function Work({
 
   return (
     <section
-      id="work"
+      id="selected-work"
       data-bg="#141416"
       className="py-24 sm:py-32 lg:py-36 bg-[#141416]"
     >

@@ -57,6 +57,7 @@ export function ShowcaseSlider({
 
   return (
     <section
+      id="work"
       aria-label="Featured image showcase"
       className="group/stage relative w-full h-screen min-h-[620px] max-h-[960px] overflow-hidden bg-[#0b0b0c] select-none"
     >
