@@ -148,7 +148,7 @@ export function Hero({
           transition={{ duration: 0.7, delay: 0.35, ease: MOTION_EASE }}
           className="mt-4 text-xs sm:text-sm uppercase tracking-[0.38em] text-[#d6c7b2]"
         >
-          {content.headline || "YOUR STORY OUR VISION"}
+          Your Story Our Vision
         </motion.p>
 
         {/* CTAs */}

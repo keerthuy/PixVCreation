@@ -35,6 +35,7 @@ export function Contact({
   const [shootType, setShootType] = useState("Wedding Photography");
   const [customShootType, setCustomShootType] = useState("");
   const [preferredDate, setPreferredDate] = useState("");
+  const [eventLocation, setEventLocation] = useState("");
   const [message, setMessage] = useState("");
   const [honeypot, setHoneypot] = useState("");
 
@@ -82,6 +83,11 @@ export function Contact({
       return;
     }
 
+    const cleanLocation = eventLocation.trim();
+    const combinedMessage = cleanLocation
+      ? `Location: ${cleanLocation}\nNotes: ${cleanMessage}`
+      : cleanMessage;
+
     setStatus("submitting");
     try {
       const supabase = getSupabaseClient();
@@ -92,7 +98,7 @@ export function Contact({
           email: cleanEmail ? cleanEmail.slice(0, 120) : null,
           shoot_type: finalShootType.slice(0, 100),
           preferred_date: preferredDate || null,
-          message: cleanMessage.slice(0, 1000),
+          message: combinedMessage.slice(0, 1000),
           status: "new",
         },
       ]);
@@ -109,6 +115,7 @@ export function Contact({
       setEmail("");
       setCustomShootType("");
       setPreferredDate("");
+      setEventLocation("");
       setMessage("");
     } catch {
       setStatus("error");
@@ -272,16 +279,32 @@ export function Contact({
 
                 <label className="block space-y-2">
                   <span className="text-[11px] uppercase tracking-[0.22em] text-muted">
-                    Preferred Date
+                    Event Date
                   </span>
                   <input
                     type="date"
                     value={preferredDate}
                     onChange={(e) => setPreferredDate(e.target.value)}
-                    className="w-full bg-bg border-b border-line py-2.5 text-sm text-text focus:border-accent focus:outline-none transition-colors"
+                    style={{ colorScheme: "dark" }}
+                    className="w-full bg-bg border-b border-line py-2.5 text-sm text-text focus:border-accent focus:outline-none transition-colors [color-scheme:dark]"
                   />
                 </label>
               </div>
+
+              <label className="block space-y-2">
+                <span className="text-[11px] uppercase tracking-[0.22em] text-muted">
+                  Event Location
+                </span>
+                <input
+                  type="text"
+                  required
+                  maxLength={150}
+                  value={eventLocation}
+                  onChange={(e) => setEventLocation(e.target.value)}
+                  placeholder="e.g. Point Pedro, Jaffna / Venue Name"
+                  className="w-full bg-transparent border-b border-line py-2.5 text-sm text-text placeholder:text-muted/50 focus:border-accent focus:outline-none transition-colors"
+                />
+              </label>
 
               <label className="block space-y-2">
                 <span className="text-[11px] uppercase tracking-[0.22em] text-muted">
@@ -322,7 +345,7 @@ export function Contact({
 
               <label className="block space-y-2">
                 <span className="text-[11px] uppercase tracking-[0.22em] text-muted">
-                  Event Date, Location &amp; Notes
+                  Notes
                 </span>
                 <textarea
                   rows={4}
@@ -330,7 +353,7 @@ export function Contact({
                   maxLength={1000}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Tell us about your event venue in Jaffna or Sri Lanka, and what you have in mind..."
+                  placeholder="Tell us what you have in mind for your shoot..."
                   className="w-full bg-transparent border-b border-line py-2.5 text-sm text-text placeholder:text-muted/50 focus:border-accent focus:outline-none transition-colors resize-none"
                 />
               </label>

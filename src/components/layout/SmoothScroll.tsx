@@ -85,22 +85,22 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
   const scrollTo = useCallback(
     (target: string | number | HTMLElement) => {
       const jump = () => {
+        let top = 0;
         if (typeof target === "number") {
-          if (lenisRef.current) {
-            lenisRef.current.scrollTo(target, { immediate: true });
-          } else {
-            window.scrollTo({ top: target, behavior: "auto" });
-          }
-          return;
-        }
-        const el =
-          typeof target === "string" ? document.querySelector(target) : target;
-        if (!el) return;
-        if (lenisRef.current) {
-          lenisRef.current.scrollTo(el as HTMLElement, { immediate: true });
+          top = target;
         } else {
-          el.scrollIntoView({ behavior: "auto" });
+          const el =
+            typeof target === "string" ? document.querySelector(target) : target;
+          if (!el) return;
+          top = el.getBoundingClientRect().top + window.scrollY;
         }
+
+        if (lenisRef.current) {
+          lenisRef.current.scrollTo(top, { immediate: true, force: true });
+        } else {
+          window.scrollTo({ top, behavior: "auto" });
+        }
+        ScrollTrigger.update();
       };
 
       if (prefersReducedMotion) {
