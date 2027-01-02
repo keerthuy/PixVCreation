@@ -122,13 +122,13 @@ export const AnimatedTestimonials = ({
               ease: "easeInOut",
             }}
           >
-            <h3 className="text-3xl sm:text-4xl font-bold text-[#ede8df]">
+            <h3 className="text-3xl sm:text-4xl font-bold text-[#fff6e5]">
               {testimonials[active].name}
             </h3>
-            <p className="mt-1 text-sm sm:text-base text-amber-400">
+            <p className="mt-1 text-sm sm:text-base text-[#f3cfa4]">
               {testimonials[active].designation}
             </p>
-            <motion.p className="mt-8 text-lg sm:text-xl leading-relaxed text-[#9a948a]">
+            <motion.p className="mt-8 text-lg sm:text-xl leading-relaxed text-[#cfc6b8]">
               {testimonials[active].quote.split(" ").map((word, index) => (
                 <motion.span
                   key={index}

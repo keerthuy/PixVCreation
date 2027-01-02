@@ -4,12 +4,12 @@
   --color-bg: #0b0b0c;
   --color-bg-soft: #141416;
   --color-light: #faf9f6;
-  --color-text: #ede8df;
-  --color-muted: #9a948a;
-  --color-accent: #c9a66b;
+  --color-text: #f6f1e7;
+  --color-muted: #bfb6a8;
+  --color-accent: #e2b66d;
   --color-accent-rose: #d98a9b;
   --color-amber-glow: #f59e0b;
-  --color-line: rgba(237, 232, 223, 0.14);
+  --color-line: rgba(246, 241, 231, 0.14);
 
   --font-serif: var(--font-cormorant), var(--font-noto-serif-tamil), Georgia, serif;
   --font-sans: var(--font-inter), var(--font-noto-sans-tamil), system-ui, -apple-system, sans-serif;

@@ -48,7 +48,7 @@ export default async function HomePage() {
         <Faq items={data.faq} />
         <Contact contact={data.contact} />
       </main>
-      <Footer />
+      <Footer socials={data.contact.socials} />
     </>
   );
 }

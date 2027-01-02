@@ -2,12 +2,16 @@
 
 import React from "react";
 import { motion } from "motion/react";
-import { CONTACT_CONTENT, SITE_CONFIG } from "@/data/content";
+import { CONTACT_CONTENT, SITE_CONFIG, SocialLink } from "@/data/content";
 import { MOTION_EASE } from "@/lib/motion";
 import { getWhatsAppUrl } from "@/lib/utils";
 import { useSmoothScroll } from "./SmoothScroll";
 
-export function Footer() {
+export function Footer({
+  socials = CONTACT_CONTENT.socials,
+}: {
+  socials?: SocialLink[];
+}) {
   const { scrollTo, prefersReducedMotion } = useSmoothScroll();
   const waHref = getWhatsAppUrl(
     SITE_CONFIG.phoneDigits,
@@ -64,7 +68,7 @@ export function Footer() {
           </div>
 
           <div className="flex flex-wrap items-center gap-6">
-            {CONTACT_CONTENT.socials.map((social) => (
+            {socials.map((social) => (
               <a
                 key={social.label}
                 href={social.href}

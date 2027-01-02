@@ -131,24 +131,24 @@ export function Hero({
       />
 
       <div className="relative z-10 mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12 flex flex-col items-center text-center">
-        {/* Classical Serif Headline: PIX V CREATIONS */}
+        {/* Classical Serif Headline from Supabase hero.headline (fallback: PIX V CREATIONS) */}
         <RevealText
           as="h1"
           mode="mount"
           ready={preloaderDone}
-          className="font-serif font-normal uppercase tracking-[0.06em] leading-[0.95] text-[#ede8df] text-[clamp(2.85rem,7.5vw,6.5rem)] max-w-5xl"
+          className="font-serif font-normal uppercase tracking-[0.06em] leading-[0.95] text-[#fff6e5] drop-shadow-[0_4px_24px_rgba(245,158,11,0.18)] text-[clamp(2.85rem,7.5vw,6.5rem)] max-w-5xl"
         >
-          {SITE_CONFIG.name}
+          {content.headline || SITE_CONFIG.name}
         </RevealText>
 
-        {/* Wide-tracked Tagline: YOUR STORY OUR VISION */}
+        {/* Wide-tracked Tagline from Supabase hero.subheadline */}
         <motion.p
           initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
           animate={preloaderDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
           transition={{ duration: 0.7, delay: 0.35, ease: MOTION_EASE }}
-          className="mt-4 text-xs sm:text-sm uppercase tracking-[0.38em] text-[#d6c7b2]"
+          className="mt-4 text-xs sm:text-sm uppercase tracking-[0.38em] text-[#f3cfa4]"
         >
-          Your Story Our Vision
+          {content.subline || "Your Story Our Vision"}
         </motion.p>
 
         {/* CTAs */}

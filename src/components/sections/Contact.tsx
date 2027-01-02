@@ -57,6 +57,7 @@ export function Contact({
     const cleanName = name.trim();
     const cleanPhone = phone.trim();
     const cleanEmail = email.trim();
+    const cleanLocation = eventLocation.trim();
     const cleanMessage = message.trim();
     const finalShootType =
       shootType === "Other" ? customShootType.trim() : shootType;
@@ -64,14 +65,14 @@ export function Contact({
     if (
       cleanName.length < 2 ||
       cleanPhone.length < 6 ||
-      cleanMessage.length < 5 ||
+      cleanLocation.length < 2 ||
       (shootType === "Other" && finalShootType.length < 2)
     ) {
       setStatus("error");
       setErrorMsg(
         shootType === "Other" && finalShootType.length < 2
           ? "Please specify the service you are looking for."
-          : "Please fill in your name, phone number, and a short message."
+          : "Please fill in your name, phone number, and event location."
       );
       return;
     }
@@ -83,10 +84,9 @@ export function Contact({
       return;
     }
 
-    const cleanLocation = eventLocation.trim();
-    const combinedMessage = cleanLocation
+    const combinedMessage = cleanMessage
       ? `Location: ${cleanLocation}\nNotes: ${cleanMessage}`
-      : cleanMessage;
+      : `Location: ${cleanLocation}`;
 
     setStatus("submitting");
     try {
@@ -345,15 +345,14 @@ export function Contact({
 
               <label className="block space-y-2">
                 <span className="text-[11px] uppercase tracking-[0.22em] text-muted">
-                  Notes
+                  Notes (Optional)
                 </span>
                 <textarea
                   rows={4}
-                  required
                   maxLength={1000}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Tell us what you have in mind for your shoot..."
+                  placeholder="Optional: tell us what you have in mind for your shoot..."
                   className="w-full bg-transparent border-b border-line py-2.5 text-sm text-text placeholder:text-muted/50 focus:border-accent focus:outline-none transition-colors resize-none"
                 />
               </label>

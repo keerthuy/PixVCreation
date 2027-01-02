@@ -136,7 +136,7 @@ export function Testimonials({
                 </p>
                 <SplitText
                   as="h2"
-                  className="font-sans font-medium tracking-[-0.03em] text-[#ede8df] text-[clamp(2rem,3.8vw,3.25rem)]"
+                  className="font-sans font-medium tracking-[-0.03em] text-[#fff6e5] text-[clamp(2rem,3.8vw,3.25rem)]"
                 >
                   {TESTIMONIALS_CONTENT.heading}
                 </SplitText>
@@ -183,7 +183,7 @@ export function Testimonials({
                     ))}
                   </div>
 
-                  <blockquote className="font-serif italic text-xl sm:text-2xl lg:text-3xl leading-snug text-[#ede8df]">
+                  <blockquote className="font-serif italic text-xl sm:text-2xl lg:text-3xl leading-snug text-[#fff6e5]">
                     &ldquo;{current.quote}&rdquo;
                   </blockquote>
 

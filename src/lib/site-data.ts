@@ -301,8 +301,11 @@ export async function getSiteData(): Promise<SiteDataPayload> {
         ? {
             ...HERO_CONTENT,
             ...heroOverride,
-            headline: HERO_CONTENT.headline,
-            subline: HERO_CONTENT.subline,
+            headline: heroOverride.headline?.trim() || HERO_CONTENT.headline,
+            subline:
+              heroOverride.subheadline?.trim() ||
+              heroOverride.subline?.trim() ||
+              HERO_CONTENT.subline,
           }
         : HERO_CONTENT,
       about: aboutOverride
@@ -311,15 +314,22 @@ export async function getSiteData(): Promise<SiteDataPayload> {
             ...aboutOverride,
             ownerName: (aboutOverride.ownerName ?? ABOUT_CONTENT.ownerName).toUpperCase(),
             story:
-              aboutOverride.bio ?? aboutOverride.story ?? ABOUT_CONTENT.story,
+              aboutOverride.bio?.trim() ||
+              aboutOverride.story?.trim() ||
+              ABOUT_CONTENT.story,
             ownerEmail:
               aboutOverride.email ??
               aboutOverride.ownerEmail ??
               ABOUT_CONTENT.ownerEmail,
-            ownerSocials: {
-              ...ABOUT_CONTENT.ownerSocials,
-              ...(aboutOverride.socials ?? {}),
-            },
+            ownerSocials: aboutOverride.socials
+              ? {
+                  instagram: aboutOverride.socials.instagram ?? "",
+                  facebook: aboutOverride.socials.facebook ?? "",
+                  tiktok: aboutOverride.socials.tiktok ?? "",
+                  youtube: aboutOverride.socials.youtube ?? "",
+                  whatsapp: aboutOverride.socials.whatsapp ?? "",
+                }
+              : ABOUT_CONTENT.ownerSocials,
           }
         : ABOUT_CONTENT,
       services: servicesList.length > 0 ? servicesList : BENTO_SERVICES,

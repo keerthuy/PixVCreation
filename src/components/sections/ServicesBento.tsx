@@ -49,12 +49,12 @@ export function ServicesBento({
             <RevealText
               as="h2"
               mode="scrub"
-              className="font-sans font-medium tracking-[-0.03em] leading-[1.05] text-[#ede8df] text-[clamp(2.25rem,4.5vw,4rem)]"
+              className="font-sans font-medium tracking-[-0.03em] leading-[1.05] text-[#fff6e5] text-[clamp(2.25rem,4.5vw,4rem)]"
             >
               Crafted for Every Frame
             </RevealText>
           </div>
-          <p className="text-sm text-[#9a948a] max-w-sm">
+          <p className="text-sm text-[#cfc6b8] max-w-sm">
             Use the arrows to step through our studio services.
           </p>
         </div>

@@ -90,25 +90,25 @@ export function About({
             <RevealText
               as="h2"
               mode="scrub"
-              className="font-sans font-medium tracking-[-0.03em] leading-[1.06] text-[#ede8df] text-[clamp(2.25rem,4.5vw,4rem)]"
+              className="font-sans font-medium tracking-[-0.03em] leading-[1.06] text-[#fff6e5] text-[clamp(2.25rem,4.5vw,4rem)]"
             >
               {content.heading}
             </RevealText>
 
-            <p className="gsap-fade-up text-base sm:text-lg leading-relaxed text-[#9a948a] max-w-2xl">
+            <p className="gsap-fade-up text-base sm:text-lg leading-relaxed text-[#cfc6b8] max-w-2xl">
               {content.story}
             </p>
 
             <div className="pt-6 border-t border-line space-y-4 max-w-xl gsap-fade-up">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="font-sans text-xl font-medium uppercase tracking-[0.06em] text-[#ede8df]">
+                <h3 className="font-sans text-xl font-medium uppercase tracking-[0.06em] text-[#f3cfa4]">
                   {content.ownerName}
                 </h3>
                 <span className="text-xs uppercase tracking-[0.2em] text-amber-400">
                   {content.ownerRole}
                 </span>
               </div>
-              <p className="text-sm leading-relaxed text-[#9a948a]">
+              <p className="text-sm leading-relaxed text-[#cfc6b8]">
                 {content.ownerBio}
               </p>
 
